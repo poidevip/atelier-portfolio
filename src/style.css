@@ -1773,3 +1773,190 @@ body {
     font-size: 10px;
   }
 }
+
+
+/* ==========================================
+   COMPANY & UNIVERSITY LOGOS
+========================================== */
+
+/* Professional experience layout */
+
+.experience-entry {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: start;
+  gap: 24px;
+}
+
+/* Logo container */
+
+.experience-logo,
+.education-logo {
+  width: 76px;
+  height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px;
+
+  background: rgba(234, 232, 225, 0.96);
+
+  border: 1px solid rgba(234, 232, 225, 0.18);
+  border-radius: 9px;
+
+  flex-shrink: 0;
+}
+
+/* Actual logos */
+
+.experience-logo img,
+.education-logo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+/* Experience content */
+
+.experience-content {
+  min-width: 0;
+}
+
+/* Education layout */
+
+.education-entry {
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 24px;
+}
+
+.education-content {
+  min-width: 0;
+}
+
+.education-institution {
+  display: block;
+  margin-bottom: 12px;
+
+  color: var(--accent);
+
+  font-family: "DM Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+/* Subtle hover feedback */
+
+.experience-logo,
+.education-logo {
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease;
+}
+
+.experience-entry:hover .experience-logo,
+.education-entry:hover .education-logo {
+  transform: translateY(-3px);
+  background: #FFFFFF;
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+  .experience-entry {
+    grid-template-columns: 58px 1fr;
+    gap: 16px;
+  }
+
+  .experience-logo,
+  .education-logo {
+    width: 58px;
+    height: 58px;
+    padding: 9px;
+  }
+
+  .education-entry {
+    grid-template-columns: 58px 1fr;
+    gap: 16px;
+  }
+}
+
+/* LEGAL DISCLAIMER */
+
+.legal-disclaimer {
+  margin: 22px 0 0;
+  padding-top: 16px;
+
+  border-top: 1px solid rgba(234, 232, 225, 0.08);
+
+  color: rgba(137, 138, 130, 0.65);
+
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.62rem;
+  line-height: 1.7;
+
+  text-align: center;
+}
+
+/* CLICKABLE ORGANIZATION LOGOS */
+
+.experience-logo,
+.education-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 76px;
+  height: 76px;
+
+  padding: 10px;
+
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(234, 232, 225, 0.15);
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.experience-logo:hover,
+.education-logo:hover {
+  transform: translateY(-3px);
+
+  border-color: var(--accent);
+
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+}
+
+.experience-logo img,
+.education-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.experience-content,
+.education-content {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+
+  .experience-logo,
+  .education-logo {
+    width: 58px;
+    height: 58px;
+  }
+}

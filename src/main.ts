@@ -250,6 +250,7 @@ app.innerHTML = `
 
           <!-- PROFESSIONAL EXPERIENCE -->
 
+          
           <div class="experience-block">
 
             <div class="experience-heading">
@@ -258,70 +259,163 @@ app.innerHTML = `
             </div>
 
             <article class="experience-entry">
-              <div class="experience-top">
-                <span class="experience-company">[ COMPANY NAME ]</span>
-                <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+
+              <a class="experience-logo"
+                href="https://www.3ds.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Dassault Systèmes website">
+                <img src="images/logos/logo_ds.svg" alt="Dassault Systèmes logo" />
+              </a>
+
+              <div class="experience-content">
+                <div class="experience-top">
+                  <span class="experience-company">[ COMPANY NAME ]</span>
+                  <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+                </div>
+
+                <h3>[ Job title / Role ]</h3>
+
+                <span class="experience-location">
+                  [ City, Country ]
+                </span>
+
+                <p>
+                  [ Describe your responsibilities, the projects
+                  you contributed to, the technologies you used
+                  and the results you achieved. ]
+                </p>
               </div>
 
-              <h3>[ Job title / Role ]</h3>
-
-              <span class="experience-location">
-                [ City, Country ]
-              </span>
-
-              <p>
-                [ Describe your responsibilities, the projects
-                you contributed to, the technologies you used
-                and the results you achieved. ]
-              </p>
             </article>
 
             <article class="experience-entry">
-              <div class="experience-top">
-                <span class="experience-company">[ COMPANY NAME ]</span>
-                <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+
+              <a class="experience-logo"
+                href="https://lexip.co"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Lexip website">
+                <img src="images/logos/logo_lexip.png" alt="Lexip logo" />
+              </a>
+
+              <div class="experience-content">
+                <div class="experience-top">
+                  <span class="experience-company">[ COMPANY NAME ]</span>
+                  <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+                </div>
+
+                <h3>[ Job title / Role ]</h3>
+
+                <span class="experience-location">
+                  [ City, Country ]
+                </span>
+
+                <p>
+                  [ Describe your responsibilities, the projects
+                  you contributed to, the technologies you used
+                  and the results you achieved. ]
+                </p>
               </div>
 
-              <h3>[ Job title / Role ]</h3>
-
-              <span class="experience-location">
-                [ City, Country ]
-              </span>
-
-              <p>
-                [ Describe your responsibilities, the projects
-                you contributed to, the technologies you used
-                and the results you achieved. ]
-              </p>
             </article>
 
           </div>
+
 
           <!-- EDUCATION -->
 
+          
           <div class="education-block">
 
-            <div class="education-heading">
+            <div class="about-subsection-heading">
               <span class="eyebrow">EDUCATION</span>
+              <span class="section-count">[ 03 QUALIFICATIONS ]</span>
             </div>
 
+            <!-- EDUCATION 1 -->
             <article class="education-entry">
-              <span class="education-institution">
-                [ UNIVERSITY / ENGINEERING SCHOOL ]
-              </span>
 
-              <h3>Engineering degree</h3>
+              <a class="education-logo"
+                href="https://ensimag.grenoble-inp.fr"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Ensimag website">
+                <img src="images/logos/logo_ensimag.svg" alt="Ensimag logo" />
+              </a>
 
-              <p>
-                Computer Science & Applied Mathematics
-              </p>
+              <div class="education-content">
+                <span class="education-institution">
+                  [ UNIVERSITY / ENGINEERING SCHOOL ]
+                </span>
 
-              <span class="education-dates">
-                [ START YEAR — GRADUATION YEAR ]
-              </span>
+                <h3>Engineering degree</h3>
+
+                <p>Computer Science & Applied Mathematics</p>
+
+                <span class="education-dates">
+                  [ START YEAR — GRADUATION YEAR ]
+                </span>
+              </div>
+
+            </article>
+
+            <!-- EDUCATION 2 -->
+            <article class="education-entry">
+
+              <a class="education-logo"
+                href="https://www.tum.de"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Technical University of Munich website">
+                <img src="images/logos/logo_tum.svg" alt="TUM logo" />
+              </a>
+
+              <div class="education-content">
+                <span class="education-institution">
+                  [ UNIVERSITY / SCHOOL NAME ]
+                </span>
+
+                <h3>[ Degree / Qualification ]</h3>
+
+                <p>[ Field of study / Specialization ]</p>
+
+                <span class="education-dates">
+                  [ START YEAR — END YEAR ]
+                </span>
+              </div>
+
+            </article>
+
+            <!-- EDUCATION 3 -->
+            <article class="education-entry">
+
+              <a class="education-logo"
+                href="https://lycee-champollion.fr"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Lycée Champollion website">
+                <img src="images/logos/logo_champollion.jpeg" alt="Lycée Champollion logo" />
+              </a>
+
+              <div class="education-content">
+                <span class="education-institution">
+                  [ UNIVERSITY / SCHOOL NAME ]
+                </span>
+
+                <h3>[ Degree / Qualification ]</h3>
+
+                <p>[ Field of study / Specialization ]</p>
+
+                <span class="education-dates">
+                  [ START YEAR — END YEAR ]
+                </span>
+              </div>
+
             </article>
 
           </div>
+
 
           <!-- OTHER DETAILS -->
 
@@ -382,6 +476,15 @@ app.innerHTML = `
 
         <span>BUILT WITH THREE.JS</span>
       </div>
+
+      <p class="legal-disclaimer">
+        All company, institution and organization names, logos and trademarks
+        displayed on this website are the property of their respective owners.
+        Their use is for identification and informational purposes only and
+        does not imply any affiliation, sponsorship, partnership, approval
+        or endorsement.
+      </p>
+
     </footer>
   </main>
 `;
