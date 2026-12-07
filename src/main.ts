@@ -225,84 +225,106 @@ app.innerHTML = `
             graphics and computational systems.
           </p>
 
-          
-<div class="about-details">
+          <!-- PROFESSIONAL EXPERIENCE -->
 
-  <div class="about-detail">
-    <span class="detail-label">EDUCATION</span>
-    <div>
-      <strong>Engineering degree</strong>
-      <small>Computer Science & Applied Mathematics</small>
-    </div>
-  </div>
+          <div class="experience-block">
 
-  <div class="about-detail">
-    <span class="detail-label">INTERESTS</span>
-    <div>
-      <strong>Geometry / Graphics / Machine Learning</strong>
-      <small>Mathematical modelling, rendering and computational methods</small>
-    </div>
-  </div>
+            <div class="experience-heading">
+              <span class="eyebrow">PROFESSIONAL EXPERIENCE</span>
+              <span class="section-count">[ 02 EXPERIENCES ]</span>
+            </div>
 
-  <div class="about-detail">
-    <span class="detail-label">LOCATION</span>
-    <div>
-      <strong>${profile.location}</strong>
-      <small>Open to opportunities and new collaborations</small>
-    </div>
-  </div>
+            <article class="experience-entry">
+              <div class="experience-top">
+                <span class="experience-company">[ COMPANY NAME ]</span>
+                <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+              </div>
 
-</div>
+              <h3>[ Job title / Role ]</h3>
 
-<!-- PROFESSIONAL EXPERIENCE -->
+              <span class="experience-location">
+                [ City, Country ]
+              </span>
 
-<div class="experience-block">
+              <p>
+                [ Describe your responsibilities, the projects
+                you contributed to, the technologies you used
+                and the results you achieved. ]
+              </p>
+            </article>
 
-  <div class="experience-heading">
-    <span class="eyebrow">PROFESSIONAL BACKGROUND</span>
-    <span class="section-count">[ 02 EXPERIENCES ]</span>
-  </div>
+            <article class="experience-entry">
+              <div class="experience-top">
+                <span class="experience-company">[ COMPANY NAME ]</span>
+                <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+              </div>
 
-  <article class="experience-entry">
-    <div class="experience-top">
-      <span class="experience-company">[ COMPANY NAME ]</span>
-      <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
-    </div>
+              <h3>[ Job title / Role ]</h3>
 
-    <h3>[ Job title / Role ]</h3>
+              <span class="experience-location">
+                [ City, Country ]
+              </span>
 
-    <span class="experience-location">
-      [ City, Country ]
-    </span>
+              <p>
+                [ Describe your responsibilities, the projects
+                you contributed to, the technologies you used
+                and the results you achieved. ]
+              </p>
+            </article>
 
-    <p>
-      [ Describe your responsibilities, the projects
-      you contributed to, the technologies you used
-      and the results you achieved. ]
-    </p>
-  </article>
+          </div>
 
-  <article class="experience-entry">
-    <div class="experience-top">
-      <span class="experience-company">[ COMPANY NAME ]</span>
-      <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
-    </div>
+          <!-- EDUCATION -->
 
-    <h3>[ Job title / Role ]</h3>
+          <div class="education-block">
 
-    <span class="experience-location">
-      [ City, Country ]
-    </span>
+            <div class="education-heading">
+              <span class="eyebrow">EDUCATION</span>
+            </div>
 
-    <p>
-      [ Describe your responsibilities, the projects
-      you contributed to, the technologies you used
-      and the results you achieved. ]
-    </p>
-  </article>
+            <article class="education-entry">
+              <span class="education-institution">
+                [ UNIVERSITY / ENGINEERING SCHOOL ]
+              </span>
 
-</div>
+              <h3>Engineering degree</h3>
 
+              <p>
+                Computer Science & Applied Mathematics
+              </p>
+
+              <span class="education-dates">
+                [ START YEAR — GRADUATION YEAR ]
+              </span>
+            </article>
+
+          </div>
+
+          <!-- OTHER DETAILS -->
+
+          <div class="about-details">
+
+            <div class="about-detail">
+              <span class="detail-label">INTERESTS</span>
+              <div>
+                <strong>Geometry / Graphics / Machine Learning</strong>
+                <small>
+                  Mathematical modelling, rendering and computational methods
+                </small>
+              </div>
+            </div>
+
+            <div class="about-detail">
+              <span class="detail-label">LOCATION</span>
+              <div>
+                <strong>${profile.location}</strong>
+                <small>
+                  Open to opportunities and new collaborations
+                </small>
+              </div>
+            </div>
+
+          </div>
 
           <a class="text-link" href="${profile.cv}">
             Download CV ↗
@@ -360,11 +382,6 @@ const meshDemo =
     : undefined;
 
 // Clean up when the page is unloaded.
-window.addEventListener("pagehide", () => {
-  hero?.dispose();
-  meshDemo?.dispose();
-});
-
 window.addEventListener("pagehide", () => {
   ambient.dispose();
   hero?.dispose();

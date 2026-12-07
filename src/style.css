@@ -1472,3 +1472,126 @@ body {
     font-size: 0.58rem;
   }
 }
+
+/* ==========================================
+   ABOUT — THREE DISTINCT SUBSECTIONS
+   ========================================== */
+
+.about-subsection {
+  margin-top: 55px;
+}
+
+.about-subsection-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+
+  padding: 17px 20px;
+
+  background: rgba(30, 31, 27, 0.96);
+
+  border-top: 1px solid rgba(234, 232, 225, 0.2);
+  border-bottom: 1px solid rgba(234, 232, 225, 0.2);
+}
+
+/* PROFESSIONAL EXPERIENCE */
+
+.experience-block {
+  margin-top: 55px;
+}
+
+.experience-entry {
+  padding: 27px 22px 30px;
+
+  background: rgba(30, 31, 27, 0.94);
+
+  border-bottom: 1px solid rgba(234, 232, 225, 0.16);
+}
+
+/* EDUCATION */
+
+.education-entry {
+  display: grid;
+  grid-template-columns: 115px 1fr;
+  align-items: center;
+  gap: 20px;
+
+  padding: 27px 22px;
+
+  background: rgba(30, 31, 27, 0.94);
+
+  border-bottom: 1px solid rgba(234, 232, 225, 0.16);
+}
+
+.education-period {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+  padding: 8px;
+
+  color: var(--accent);
+
+  font-family: "DM Mono", monospace;
+  font-size: 0.65rem;
+
+  background: rgba(197, 139, 104, 0.13);
+  border: 1px solid rgba(197, 139, 104, 0.3);
+  border-radius: 4px;
+}
+
+.education-entry h3 {
+  margin: 0 0 8px;
+
+  color: var(--text);
+
+  font-family: "Playfair Display", serif;
+  font-weight: 400;
+  font-size: 1.5rem;
+}
+
+.education-entry p {
+  margin: 0 0 8px;
+
+  color: #D0CEC5;
+  font-size: 0.84rem;
+}
+
+.education-entry small {
+  color: var(--muted);
+
+  font-family: "DM Mono", monospace;
+  font-size: 0.62rem;
+}
+
+/* PERSONAL DETAILS */
+
+.personal-block .about-details {
+  margin: 0;
+  border-top: none;
+}
+
+.personal-block .about-detail:first-child {
+  border-top: none;
+}
+
+/* MOBILE */
+
+@media (max-width: 760px) {
+  .about-subsection-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .education-entry {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .education-period {
+    justify-self: start;
+    min-width: 115px;
+  }
+}
