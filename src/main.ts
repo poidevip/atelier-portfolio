@@ -225,23 +225,84 @@ app.innerHTML = `
             graphics and computational systems.
           </p>
 
-          <div class="about-details">
-            <div>
-              <span>EDUCATION</span>
-              <strong>Engineering degree</strong>
-              <small>Computer Science & Applied Mathematics</small>
-            </div>
+          
+<div class="about-details">
 
-            <div>
-              <span>INTERESTS</span>
-              <strong>Geometry / Graphics / ML</strong>
-            </div>
+  <div class="about-detail">
+    <span class="detail-label">EDUCATION</span>
+    <div>
+      <strong>Engineering degree</strong>
+      <small>Computer Science & Applied Mathematics</small>
+    </div>
+  </div>
 
-            <div>
-              <span>LOCATION</span>
-              <strong>${profile.location}</strong>
-            </div>
-          </div>
+  <div class="about-detail">
+    <span class="detail-label">INTERESTS</span>
+    <div>
+      <strong>Geometry / Graphics / Machine Learning</strong>
+      <small>Mathematical modelling, rendering and computational methods</small>
+    </div>
+  </div>
+
+  <div class="about-detail">
+    <span class="detail-label">LOCATION</span>
+    <div>
+      <strong>${profile.location}</strong>
+      <small>Open to opportunities and new collaborations</small>
+    </div>
+  </div>
+
+</div>
+
+<!-- PROFESSIONAL EXPERIENCE -->
+
+<div class="experience-block">
+
+  <div class="experience-heading">
+    <span class="eyebrow">PROFESSIONAL BACKGROUND</span>
+    <span class="section-count">[ 02 EXPERIENCES ]</span>
+  </div>
+
+  <article class="experience-entry">
+    <div class="experience-top">
+      <span class="experience-company">[ COMPANY NAME ]</span>
+      <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+    </div>
+
+    <h3>[ Job title / Role ]</h3>
+
+    <span class="experience-location">
+      [ City, Country ]
+    </span>
+
+    <p>
+      [ Describe your responsibilities, the projects
+      you contributed to, the technologies you used
+      and the results you achieved. ]
+    </p>
+  </article>
+
+  <article class="experience-entry">
+    <div class="experience-top">
+      <span class="experience-company">[ COMPANY NAME ]</span>
+      <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+    </div>
+
+    <h3>[ Job title / Role ]</h3>
+
+    <span class="experience-location">
+      [ City, Country ]
+    </span>
+
+    <p>
+      [ Describe your responsibilities, the projects
+      you contributed to, the technologies you used
+      and the results you achieved. ]
+    </p>
+  </article>
+
+</div>
+
 
           <a class="text-link" href="${profile.cv}">
             Download CV ↗

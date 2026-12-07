@@ -26,7 +26,8 @@ export const projects: Project[] = [
     github: "https://github.com/poidevip/stereon",
 
     featured: true,
-    visual: "mesh"
+    visual: "mesh",
+    image: "/images/smoothing.png"
   },
 
   {
@@ -53,6 +54,7 @@ export const projects: Project[] = [
     github: "https://github.com/poidevip/inspecta",
 
     featured: true,
-    visual: "rendering"
+    visual: "rendering",
+    image: "/images/inspecta.png"
   }
 ];

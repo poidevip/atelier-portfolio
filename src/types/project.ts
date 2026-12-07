@@ -21,4 +21,5 @@ export interface Project {
 
   featured: boolean;
   visual: ProjectVisual;
+  image?: string;
 }
