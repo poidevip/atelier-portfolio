@@ -44,7 +44,7 @@ app.innerHTML = `
     </span>
     <span class="announcement-separator">—</span>
     <span class="announcement-message">
-      Enjoy the full interactive experience on a larger screen.
+      Enjoy the full visual experience on a larger screen, including the Mandelbulb fractal on display.
     </span>
   </div>
 
@@ -72,9 +72,9 @@ app.innerHTML = `
         </div>
 
         <h1>
-          Exploring the
-          <em>mathematics</em>
-          of computation.
+          Hello, I'm
+          <br>
+          <em>Pierre</em>.
         </h1>
 
         <p class="hero-description">
@@ -200,7 +200,7 @@ app.innerHTML = `
           <span class="eyebrow">04 — EXPERIMENTS</span>
           <h2>Ideas in progress.</h2>
         </div>
-        <span class="section-count">[ CONTINUOUSLY EVOLVING ]</span>
+        <span class="section-count">[ CONTINUOUSLY LEARNING ]</span>
       </div>
 
       <div class="experiment-grid">
@@ -213,15 +213,15 @@ app.innerHTML = `
 
         <article class="experiment">
           <span>EXP. 002</span>
-          <h3>Dynamical systems</h3>
-          <p>Particles, vector fields and chaotic motion.</p>
+          <h3>Modern Web 3D Rendering</h3>
+          <p>WebGPU and WGSL</p>
           <span class="experiment-symbol">↗</span>
         </article>
 
         <article class="experiment">
           <span>EXP. 003</span>
-          <h3>Optimization</h3>
-          <p>Loss landscapes, gradients and numerical methods.</p>
+          <h3>Neural Shading</h3>
+          <p>Trainable models directly into the graphics pipeline to improve quality and performance..</p>
           <span class="experiment-symbol">∇</span>
         </article>
       </div>
@@ -232,10 +232,10 @@ app.innerHTML = `
 
       <div class="about-layout">
         <h2>
-          A background in
-          mathematics.
-          A curiosity for
-          <em>computation.</em>
+          A background in both
+          <em> mathematics </em>
+          and
+          <em>computation</em>.
         </h2>
 
         <div class="about-copy">
@@ -244,8 +244,8 @@ app.innerHTML = `
           <p>
             I enjoy understanding how things work,
             from the mathematical foundations of
-            geometry to the implementation of
-            graphics and computational systems.
+            a problem to its robust implementation in
+            code.
           </p>
 
           <!-- PROFESSIONAL EXPERIENCE -->
@@ -270,20 +270,23 @@ app.innerHTML = `
 
               <div class="experience-content">
                 <div class="experience-top">
-                  <span class="experience-company">[ COMPANY NAME ]</span>
-                  <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+                  <span class="experience-company">DASSAULT SYSTEMES</span>
+                  <span class="experience-dates">03/2026 - 09/2026</span>
                 </div>
 
-                <h3>[ Job title / Role ]</h3>
+                <h3>AR/3D Software Engineer Intern</h3>
 
                 <span class="experience-location">
-                  [ City, Country ]
+                  Vélizy-Villacoublay, France
                 </span>
 
                 <p>
-                  [ Describe your responsibilities, the projects
-                  you contributed to, the technologies you used
-                  and the results you achieved. ]
+                  <ul>
+                    <li>Developed a haptic feedback prototype for an augmented reality application in cardiac surgery using TypeScript, three.js, WebXR and OpenCV.</li>
+                    <li>Conducted a state-of-the-art review and explored technical solutions, particularly in the field of neural networks.</li>
+                    <li>Designed the software architecture, developed tests, and produced technical documentation.</li>
+                    <li>Partly under NDA, feel free to reach for more infos </li>
+                  </ul>
                 </p>
               </div>
 
@@ -301,20 +304,23 @@ app.innerHTML = `
 
               <div class="experience-content">
                 <div class="experience-top">
-                  <span class="experience-company">[ COMPANY NAME ]</span>
-                  <span class="experience-dates">[ MM/YYYY — MM/YYYY ]</span>
+                  <span class="experience-company">LEXIP (EX-PIXMINDS)</span>
+                  <span class="experience-dates">05/2025 - 08/2025</span>
                 </div>
 
-                <h3>[ Job title / Role ]</h3>
+                <h3>AI Engineer Intern</h3>
 
                 <span class="experience-location">
-                  [ City, Country ]
+                  Barberaz, France
                 </span>
 
                 <p>
-                  [ Describe your responsibilities, the projects
-                  you contributed to, the technologies you used
-                  and the results you achieved. ]
+                  <ul>
+                    <li>Developed a product content generation pipeline combining 2D image generation and 3D model generation from those images.</li>
+                    <li>Fine-tuned Stable Diffusion XL 1.0 using LoRA by developing a custom training tool.</li>
+                    <li>Integrated Hunyuan3D-2 for image-to-3D model generation, implementing input preprocessing and background removal to improve geometric reconstruction.</li>
+                    <li>Developed a Python application using Gradio and integrated models through the Hugging Face ecosystem.</li>
+                  </ul>
                 </p>
               </div>
 
@@ -346,15 +352,15 @@ app.innerHTML = `
 
               <div class="education-content">
                 <span class="education-institution">
-                  [ UNIVERSITY / ENGINEERING SCHOOL ]
+                  GRENOBLE INP - ENSIMAG
                 </span>
 
-                <h3>Engineering degree</h3>
+                <h3>Engineering degree (With High Honours)</h3>
 
                 <p>Computer Science & Applied Mathematics</p>
 
                 <span class="education-dates">
-                  [ START YEAR — GRADUATION YEAR ]
+                   09/2023 - 10/2026 
                 </span>
               </div>
 
@@ -373,15 +379,15 @@ app.innerHTML = `
 
               <div class="education-content">
                 <span class="education-institution">
-                  [ UNIVERSITY / SCHOOL NAME ]
+                  Technische Universität München
                 </span>
 
-                <h3>[ Degree / Qualification ]</h3>
+                <h3>Exchange Semester</h3>
 
-                <p>[ Field of study / Specialization ]</p>
+                <p>Image Synthesis & Deep Learning</p>
 
                 <span class="education-dates">
-                  [ START YEAR — END YEAR ]
+                  10/2025 - 03/2026
                 </span>
               </div>
 
@@ -400,15 +406,15 @@ app.innerHTML = `
 
               <div class="education-content">
                 <span class="education-institution">
-                  [ UNIVERSITY / SCHOOL NAME ]
+                  LYCEE CHAMPOLLION, GRENOBLE
                 </span>
 
-                <h3>[ Degree / Qualification ]</h3>
+                <h3>CPGE MPSI/MP</h3>
 
-                <p>[ Field of study / Specialization ]</p>
+                <p>Math, Physics & Computer Science <br> (Also Baccalauréat S-SI with highest honours before that)</p>
 
                 <span class="education-dates">
-                  [ START YEAR — END YEAR ]
+                  09/2020 -  06/2023
                 </span>
               </div>
 
@@ -422,11 +428,11 @@ app.innerHTML = `
           <div class="about-details">
 
             <div class="about-detail">
-              <span class="detail-label">INTERESTS</span>
+              <span class="detail-label">HOBBIES/INTERESTS</span>
               <div>
-                <strong>Geometry / Graphics / Machine Learning</strong>
+                <strong>Graphic Design</strong>
                 <small>
-                  Mathematical modelling, rendering and computational methods
+                  See my graphic design portfolio here: <a href="https://www.behance.net/Sednion"> https://www.behance.net/Sednion </a>.
                 </small>
               </div>
             </div>
@@ -443,9 +449,29 @@ app.innerHTML = `
 
           </div>
 
-          <a class="text-link" href="${profile.cv}">
-            Download CV ↗
-          </a>
+          <div class="cv-downloads">
+
+            <a
+              class="text-link"
+              href="/cv-en.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+            >
+              CV — English <span>↗</span>
+            </a>
+
+            <a
+              class="text-link"
+              href="/cv-fr.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+            >
+              CV — Français <span>↗</span>
+            </a>
+
+          </div>
         </div>
       </div>
     </section>
@@ -455,7 +481,8 @@ app.innerHTML = `
 
       <h2>
         Have an interesting
-        <em>problem?</em>
+        <em>problem</em> ?
+        Feel free to reach.
       </h2>
 
       <a class="contact-link" href="mailto:${profile.email}">
@@ -474,7 +501,7 @@ app.innerHTML = `
              rel="noopener noreferrer">LinkedIn ↗</a>
         </div>
 
-        <span>BUILT WITH THREE.JS</span>
+        <span>BUILT WITH TYPESCRIPT AND THREE.JS</span>
       </div>
 
       <p class="legal-disclaimer">

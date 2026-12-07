@@ -1960,3 +1960,50 @@ body {
     height: 58px;
   }
 }
+
+/* ==========================================
+   CV DOWNLOAD BUTTONS
+========================================== */
+
+.cv-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.cv-downloads .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 0;
+
+  color: var(--text);
+  border-bottom: 1px solid var(--accent);
+
+  font-family: "DM Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+
+  transition:
+    color 0.25s ease,
+    gap 0.25s ease;
+}
+
+.cv-downloads .text-link span {
+  color: var(--accent);
+}
+
+.cv-downloads .text-link:hover {
+  color: var(--accent);
+  gap: 18px;
+}
+
+@media (max-width: 420px) {
+  .cv-downloads {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
