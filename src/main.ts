@@ -14,17 +14,40 @@ if (!app) {
   throw new Error("Application root not found");
 }
 
-const ambientCanvas = document.createElement("canvas");
+const isMobile = window.matchMedia("(max-width: 768px)");
 
-ambientCanvas.id = "ambient-canvas";
+let ambient: AmbientScene | undefined;
 
-ambientCanvas.setAttribute("aria-hidden", "true");
+if (isMobile.matches) {
+  const mobileBackground = document.createElement("div");
 
-document.body.prepend(ambientCanvas);
+  mobileBackground.id = "mobile-ambient";
+  mobileBackground.setAttribute("aria-hidden", "true");
 
-const ambient = new AmbientScene(ambientCanvas);
+  document.body.prepend(mobileBackground);
+} else {
+  const ambientCanvas = document.createElement("canvas");
+
+  ambientCanvas.id = "ambient-canvas";
+  ambientCanvas.setAttribute("aria-hidden", "true");
+
+  document.body.prepend(ambientCanvas);
+
+  ambient = new AmbientScene(ambientCanvas);
+}
 
 app.innerHTML = `
+  <div class="desktop-announcement">
+    <span class="announcement-icon">↗</span>
+    <span class="announcement-label">
+      BEST EXPERIENCED ON DESKTOP
+    </span>
+    <span class="announcement-separator">—</span>
+    <span class="announcement-message">
+      Enjoy the full interactive experience on a larger screen.
+    </span>
+  </div>
+
   <header class="navigation">
     <a class="brand" href="#">${profile.initials || "PP"}.</a>
 
@@ -383,7 +406,7 @@ const meshDemo =
 
 // Clean up when the page is unloaded.
 window.addEventListener("pagehide", () => {
-  ambient.dispose();
+  ambient?.dispose();
   hero?.dispose();
   meshDemo?.dispose();
 });
