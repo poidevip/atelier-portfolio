@@ -1,3 +1,51 @@
+/* GLOBAL THREE.JS BACKGROUND */
+
+#ambient-canvas {
+  position: fixed;
+  inset: 0;
+
+  width: 100vw;
+  height: 100vh;
+
+  z-index: 1;
+  pointer-events: none;
+
+  opacity: 1;
+}
+
+#app {
+  position: relative;
+  z-index: 2;
+}
+
+/* Let the ambient graphics show through. */
+html,
+body {
+  background: #111210;
+}
+
+.hero,
+.demo-section,
+.about-section {
+  background: transparent;
+}
+
+.work-section,
+.experiments-section {
+  background: rgba(23, 24, 21, 0.78);
+}
+
+.footer {
+  background: rgba(25, 26, 23, 0.88);
+}
+
+/* Keep individual visualization panels readable. */
+
+.project-visual,
+.demo-visual {
+  background-color: #171815;
+}
+
 :root {
   font-family: "DM Sans", sans-serif;
 
@@ -313,22 +361,18 @@ section {
   place-items: center;
 
   background:
-    radial-gradient(
-      ellipse at center,
+    radial-gradient(ellipse at center,
       #33332d 0%,
       #20211d 40%,
-      #171815 80%
-    );
+      #171815 80%);
 }
 
 .project-visual--rendering {
   background:
-    radial-gradient(
-      ellipse at center,
+    radial-gradient(ellipse at center,
       #273139 0%,
       #1d2224 45%,
-      #171815 85%
-    );
+      #171815 85%);
 }
 
 .visual-index,
@@ -479,7 +523,7 @@ section {
   line-height: 1.2;
 }
 
-.demo-information > p {
+.demo-information>p {
   margin-bottom: 38px;
   color: var(--muted);
   font-size: 0.86rem;
@@ -563,7 +607,7 @@ section {
   border-right: 0;
 }
 
-.experiment > span:first-child {
+.experiment>span:first-child {
   color: var(--accent);
   font-family: "DM Mono", monospace;
   font-size: 0.62rem;
@@ -623,7 +667,7 @@ section {
   letter-spacing: -0.045em;
 }
 
-.about-copy > p {
+.about-copy>p {
   margin-top: 0;
   margin-bottom: 24px;
   color: var(--muted);
@@ -636,7 +680,7 @@ section {
   border-top: 1px solid var(--line);
 }
 
-.about-details > div {
+.about-details>div {
   padding: 17px 0;
   border-bottom: 1px solid var(--line);
 
@@ -870,6 +914,7 @@ section {
 /* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

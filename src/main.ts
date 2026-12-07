@@ -6,11 +6,23 @@ import { renderProjects } from "./components/project-list";
 import { HeroScene } from "./scenes/hero-scene";
 import { MeshDemo } from "./scenes/mesh-demo";
 
+import { AmbientScene } from "./scenes/ambient-scene";
+
 const app = document.querySelector<HTMLDivElement>("#app");
 
 if (!app) {
   throw new Error("Application root not found");
 }
+
+const ambientCanvas = document.createElement("canvas");
+
+ambientCanvas.id = "ambient-canvas";
+
+ambientCanvas.setAttribute("aria-hidden", "true");
+
+document.body.prepend(ambientCanvas);
+
+const ambient = new AmbientScene(ambientCanvas);
 
 app.innerHTML = `
   <header class="navigation">
@@ -288,6 +300,12 @@ const meshDemo =
 
 // Clean up when the page is unloaded.
 window.addEventListener("pagehide", () => {
+  hero?.dispose();
+  meshDemo?.dispose();
+});
+
+window.addEventListener("pagehide", () => {
+  ambient.dispose();
   hero?.dispose();
   meshDemo?.dispose();
 });
