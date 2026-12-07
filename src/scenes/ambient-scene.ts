@@ -11,18 +11,18 @@ interface StreamParticle {
 export class AmbientScene {
     private scene = new THREE.Scene();
 
-    private camera = new THREE.PerspectiveCamera(
-        45, 1, 0.1, 100
-    );
+    private camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
 
     private renderer: THREE.WebGLRenderer;
     private flowGroup = new THREE.Group();
 
     private lineMaterial!: THREE.ShaderMaterial;
     private particleMaterial!: THREE.ShaderMaterial;
+    private trailMaterial!: THREE.ShaderMaterial;
 
     private particleGeometry!: THREE.BufferGeometry;
     private particlePositions!: Float32Array;
+    private trailGeometry!: THREE.BufferGeometry;
 
     private particles: StreamParticle[] = [];
 
@@ -39,10 +39,11 @@ export class AmbientScene {
         "(prefers-reduced-motion: reduce)"
     );
 
-    private readonly streamlineCount = 190;
-    private readonly steps = 190;
-    private readonly stepSize = 0.035;
-    private readonly particlesPerStream = 8;
+    private readonly steps = 16000;
+    private readonly stepSize = 0.005;
+    private readonly particleCount = 110;
+    private readonly trailLength = 28;
+    private readonly trailSpacing = 2.2;
 
     private readonly copper = new THREE.Color("#C58B68");
     private readonly blue = new THREE.Color("#91A9AE");
@@ -60,9 +61,9 @@ export class AmbientScene {
         );
 
         this.renderer.setClearColor(0x000000, 0);
-
         this.camera.position.set(0, 0, 14);
 
+        this.createShaders();
         this.createFlow();
 
         this.scene.add(this.flowGroup);
@@ -89,29 +90,25 @@ export class AmbientScene {
         );
 
         this.resize();
-
         this.renderer.render(this.scene, this.camera);
-
         this.start();
     }
 
-    // ------------------------------------------
-    // MATHEMATICAL VECTOR FIELD
-    // ------------------------------------------
+    // ==========================================
+    // LORENZ ATTRACTOR
+    // ==========================================
 
     private field(p: THREE.Vector3): THREE.Vector3 {
-        const A = 1.0;
-        const B = 0.8;
-        const C = 0.65;
+        const sigma = 10;
+        const rho = 28;
+        const beta = 8 / 3;
 
         return new THREE.Vector3(
-            A * Math.sin(p.z) + C * Math.cos(p.y),
-            B * Math.sin(p.x) + A * Math.cos(p.z),
-            C * Math.sin(p.y) + B * Math.cos(p.x)
-        ).normalize();
+            sigma * (p.y - p.x),
+            p.x * (rho - p.z) - p.y,
+            p.x * p.y - beta * p.z
+        );
     }
-
-    // Fourth-order Runge-Kutta integration.
 
     private integrate(
         p: THREE.Vector3,
@@ -140,53 +137,52 @@ export class AmbientScene {
         );
     }
 
-    // ------------------------------------------
+    // ==========================================
     // SHADERS
-    // ------------------------------------------
+    // ==========================================
 
     private createShaders() {
         const deformation = `
-        vec3 deform(vec3 p) {
-        float t = uTime;
+            vec3 deform(vec3 p) {
+                float t = uTime;
 
-        // Slow, organic oscillation.
-        float wave1 = sin(
-          p.y * 1.15 + p.z * 0.45 + t * 0.65
-        );
+                float wave1 = sin(
+                    p.y * 1.15 + p.z * 0.45 + t * 0.65
+                );
 
-        float wave2 = cos(
-          p.x * 0.85 - p.z * 0.6 - t * 0.42
-        );
+                float wave2 = cos(
+                    p.x * 0.85 - p.z * 0.6 - t * 0.42
+                );
 
-        float wave3 = sin(
-          (p.x + p.y) * 0.65 + t * 0.3
-        );
+                float wave3 = sin(
+                    (p.x + p.y) * 0.65 + t * 0.3
+                );
 
-        vec3 q = p;
+                vec3 q = p;
 
-        q.z += wave1 * 0.11;
-        q.x += wave2 * 0.09;
-        q.y += wave3 * 0.08;
+                q.z += wave1 * 0.09;
+                q.x += wave2 * 0.065;
+                q.y += wave3 * 0.065;
 
-        // Mouse creates a subtle local disturbance.
-        vec2 pointerPosition = uPointer * vec2(4.0, 2.8);
+                vec2 pointerPosition =
+                    uPointer * vec2(4.0, 2.8);
 
-        vec2 delta = p.xy - pointerPosition;
+                vec2 delta = p.xy - pointerPosition;
 
-        float influence = exp(
-          -dot(delta, delta) * 0.13
-        );
+                float influence = exp(
+                    -dot(delta, delta) * 0.13
+                );
 
-        q.z += influence * sin(
-          t * 1.8 + length(delta) * 1.5
-        ) * 0.32;
+                q.z += influence * sin(
+                    t * 1.2 + length(delta) * 1.5
+                ) * 0.16;
 
-        q.xy += normalize(delta + vec2(0.001))
-          * influence * 0.13;
+                q.xy += normalize(delta + vec2(0.001))
+                    * influence * 0.035;
 
-        return q;
-      }
-    `;
+                return q;
+            }
+        `;
 
         this.lineMaterial = new THREE.ShaderMaterial({
             uniforms: {
@@ -195,47 +191,47 @@ export class AmbientScene {
             },
 
             vertexShader: `
-        uniform float uTime;
-        uniform vec2 uPointer;
+                uniform float uTime;
+                uniform vec2 uPointer;
 
-        attribute vec3 color;
+                attribute vec3 color;
 
-        varying vec3 vColor;
-        varying float vAlpha;
+                varying vec3 vColor;
+                varying float vAlpha;
 
-        ${deformation}
+                ${deformation}
 
-        void main() {
-          vec3 transformed = deform(position);
+                void main() {
+                    vec3 transformed = deform(position);
 
-          vec4 mvPosition = modelViewMatrix *
-            vec4(transformed, 1.0);
+                    vec4 mvPosition = modelViewMatrix *
+                        vec4(transformed, 1.0);
 
-          gl_Position = projectionMatrix * mvPosition;
+                    gl_Position = projectionMatrix * mvPosition;
 
-          vColor = color;
+                    vColor = color;
 
-          vAlpha = 0.55 + 0.35 * sin(
-            uTime * 0.7 + length(position) * 1.5
-          );
-        }
-      `,
+                    vAlpha = 0.55 + 0.12 * sin(
+                        uTime * 0.25 + length(position)
+                    );
+                }
+            `,
 
             fragmentShader: `
-        varying vec3 vColor;
-        varying float vAlpha;
+                varying vec3 vColor;
+                varying float vAlpha;
 
-        void main() {
-          gl_FragColor = vec4(
-            vColor,
-            vAlpha * 0.48
-          );
-        }
-      `,
+                void main() {
+                    gl_FragColor = vec4(
+                        vColor,
+                        vAlpha * 0.48
+                    );
+                }
+            `,
 
             transparent: true,
             depthWrite: false,
-            blending: THREE.AdditiveBlending
+            blending: THREE.NormalBlending
         });
 
         this.particleMaterial = new THREE.ShaderMaterial({
@@ -245,55 +241,100 @@ export class AmbientScene {
             },
 
             vertexShader: `
-        uniform float uTime;
-        uniform vec2 uPointer;
+                uniform float uTime;
+                uniform vec2 uPointer;
 
-        attribute vec3 aColor;
-        attribute float aSize;
+                attribute vec3 aColor;
+                attribute float aSize;
 
-        varying vec3 vColor;
+                varying vec3 vColor;
 
-        ${deformation}
+                ${deformation}
 
-        void main() {
-          vec3 transformed = deform(position);
+                void main() {
+                    vec3 transformed = deform(position);
 
-          vec4 mvPosition = modelViewMatrix *
-            vec4(transformed, 1.0);
+                    vec4 mvPosition = modelViewMatrix *
+                        vec4(transformed, 1.0);
 
-          gl_Position = projectionMatrix * mvPosition;
+                    gl_Position = projectionMatrix * mvPosition;
 
-          gl_PointSize = aSize *
-            (100.0 / max(-mvPosition.z, 1.0));
+                    gl_PointSize = clamp(
+                        aSize * (65.0 / max(-mvPosition.z, 1.0)),
+                        1.5,
+                        4.0
+                    );
 
-          vColor = aColor;
-        }
-      `,
+                    vColor = aColor;
+                }
+            `,
 
             fragmentShader: `
-        varying vec3 vColor;
+                varying vec3 vColor;
 
-        void main() {
-          vec2 centered = gl_PointCoord - 0.5;
+                void main() {
+                    vec2 p = gl_PointCoord - 0.5;
 
-          float distanceToCenter = length(centered);
+                    if (length(p) > 0.42) discard;
 
-          float glow = exp(
-            -distanceToCenter * distanceToCenter * 35.0
-          );
+                    gl_FragColor = vec4(vColor, 0.95);
+                }
+            `,
 
-          float core = smoothstep(
-            0.18, 0.0, distanceToCenter
-          );
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+        });
 
-          float alpha = glow * 0.65 + core * 0.4;
+        this.trailMaterial = new THREE.ShaderMaterial({
+            uniforms: {},
 
-          gl_FragColor = vec4(
-            vColor,
-            alpha
-          );
-        }
-      `,
+            vertexShader: `
+                attribute vec3 aColor;
+                attribute float aAlpha;
+
+                varying vec3 vColor;
+                varying float vAlpha;
+
+                void main() {
+                    vec4 mvPosition = modelViewMatrix *
+                        vec4(position, 1.0);
+
+                    gl_Position = projectionMatrix * mvPosition;
+
+                    gl_PointSize = clamp(
+                        5.0 / max(-mvPosition.z, 1.0),
+                        1.0,
+                        3.5
+                    );
+
+                    vColor = aColor;
+                    vAlpha = aAlpha;
+                }
+            `,
+
+            fragmentShader: `
+                varying vec3 vColor;
+                varying float vAlpha;
+
+                void main() {
+                    vec2 uv = gl_PointCoord - 0.5;
+                    float d = length(uv);
+
+                    float glow = exp(-d * d * 32.0);
+                    float core = exp(-d * d * 180.0);
+
+                    float alpha = vAlpha * (
+                        glow * 0.55 + core * 0.8
+                    );
+
+                    vec3 color = vColor * (
+                        1.0 + core * 1.5
+                    );
+
+                    gl_FragColor = vec4(color, alpha);
+                }
+            `,
 
             transparent: true,
             depthWrite: false,
@@ -301,159 +342,120 @@ export class AmbientScene {
         });
     }
 
-    // ------------------------------------------
-    // GENERATE STREAMLINES
-    // ------------------------------------------
+    // ==========================================
+    // BUILD THE ATTRACTOR
+    // ==========================================
 
     private createFlow() {
-        this.createShaders();
+        const path: THREE.Vector3[] = [];
 
-        const linePositions: number[] = [];
-        const lineColors: number[] = [];
+        let p = new THREE.Vector3(0.1, 0, 0);
 
-        const paths: THREE.Vector3[][] = [];
-
-        for (
-            let strand = 0;
-            strand < this.streamlineCount;
-            strand++
-        ) {
-            const theta = Math.random() * Math.PI * 2;
-            const phi = Math.acos(2 * Math.random() - 1);
-
-            const radius = 2.6 + Math.random() * 1.9;
-
-            let p = new THREE.Vector3(
-                radius * Math.sin(phi) * Math.cos(theta),
-                radius * Math.sin(phi) * Math.sin(theta),
-                radius * Math.cos(phi)
-            );
-
-            const path: THREE.Vector3[] = [];
-
-            for (let i = 0; i < this.steps; i++) {
-                path.push(p.clone());
-
-                p = this.integrate(p, this.stepSize);
-            }
-
-            paths.push(path);
-
-            const baseColor = this.copper.clone().lerp(
-                this.blue,
-                (strand / this.streamlineCount) * 0.8
-            );
-
-            // Build connected line segments.
-            for (let i = 0; i < path.length - 1; i++) {
-                const a = path[i];
-                const b = path[i + 1];
-
-                linePositions.push(
-                    a.x, a.y, a.z,
-                    b.x, b.y, b.z
-                );
-
-                const brightness = 0.35 + 0.65 *
-                    Math.sin(Math.PI * i / this.steps);
-
-                const color = baseColor.clone()
-                    .multiplyScalar(brightness);
-
-                lineColors.push(
-                    color.r, color.g, color.b,
-                    color.r, color.g, color.b
-                );
-            }
-
-            // Place moving particles along each path.
-            for (
-                let j = 0;
-                j < this.particlesPerStream;
-                j++
-            ) {
-                this.particles.push({
-                    path,
-                    phase: Math.random(),
-                    speed: 0.025 + Math.random() * 0.065,
-                    size: 2.5 + Math.random() * 2.5,
-                    color: baseColor.clone().lerp(
-                        new THREE.Color("#F1D4BD"),
-                        Math.random() * 0.65
-                    )
-                });
-            }
+        for (let i = 0; i < 4000; i++) {
+            p = this.integrate(p, this.stepSize);
         }
 
-        // Create the streamline geometry.
+        for (let i = 0; i < this.steps; i++) {
+            p = this.integrate(p, this.stepSize);
+
+            path.push(
+                new THREE.Vector3(
+                    p.x * 0.22,
+                    p.y * 0.22,
+                    (p.z - 25) * 0.22
+                )
+            );
+        }
+
+        const positions = new Float32Array(path.length * 3);
+        const colors = new Float32Array(path.length * 3);
+
+        for (let i = 0; i < path.length; i++) {
+            const i3 = i * 3;
+            const point = path[i];
+
+            positions[i3] = point.x;
+            positions[i3 + 1] = point.y;
+            positions[i3 + 2] = point.z;
+
+            const t = 0.5 + 0.5 * Math.sin(
+                i / path.length * Math.PI * 2
+            );
+
+            const color = this.copper.clone().lerp(
+                this.blue,
+                t
+            );
+
+            colors[i3] = color.r;
+            colors[i3 + 1] = color.g;
+            colors[i3 + 2] = color.b;
+        }
+
         const lineGeometry = new THREE.BufferGeometry();
 
         lineGeometry.setAttribute(
             "position",
-            new THREE.Float32BufferAttribute(
-                linePositions, 3
-            )
+            new THREE.BufferAttribute(positions, 3)
         );
 
         lineGeometry.setAttribute(
             "color",
-            new THREE.Float32BufferAttribute(
-                lineColors, 3
-            )
+            new THREE.BufferAttribute(colors, 3)
         );
 
         this.flowGroup.add(
-            new THREE.LineSegments(
-                lineGeometry,
-                this.lineMaterial
-            )
-        );
-
-        // Create particle geometry.
-        const count = this.particles.length;
-
-        this.particlePositions = new Float32Array(
-            count * 3
+            new THREE.Line(lineGeometry, this.lineMaterial)
         );
 
         const particleColors = new Float32Array(
-            count * 3
+            this.particleCount * 3
         );
 
-        const particleSizes = new Float32Array(count);
+        const particleSizes = new Float32Array(
+            this.particleCount
+        );
 
-        for (let i = 0; i < count; i++) {
-            const particle = this.particles[i];
-            const i3 = i * 3;
+        for (let i = 0; i < this.particleCount; i++) {
+            const color = this.copper.clone().lerp(
+                this.blue,
+                Math.random()
+            );
 
-            particleColors[i3] = particle.color.r;
-            particleColors[i3 + 1] = particle.color.g;
-            particleColors[i3 + 2] = particle.color.b;
+            particleColors[i * 3] = color.r;
+            particleColors[i * 3 + 1] = color.g;
+            particleColors[i * 3 + 2] = color.b;
 
-            particleSizes[i] = particle.size;
+            particleSizes[i] = 0.8 + Math.random() * 0.5;
+
+            this.particles.push({
+                path,
+                phase: Math.random(),
+                speed: 0.055 + Math.random() * 0.045,
+                size: particleSizes[i],
+                color
+            });
         }
+
+        this.particlePositions = new Float32Array(
+            this.particleCount * 3
+        );
 
         this.particleGeometry = new THREE.BufferGeometry();
 
         this.particleGeometry.setAttribute(
             "position",
-            new THREE.BufferAttribute(
-                this.particlePositions, 3
-            )
+            new THREE.BufferAttribute(this.particlePositions, 3)
         );
 
         this.particleGeometry.setAttribute(
             "aColor",
-            new THREE.BufferAttribute(
-                particleColors, 3
-            )
+            new THREE.BufferAttribute(particleColors, 3)
         );
 
         this.particleGeometry.setAttribute(
             "aSize",
-            new THREE.BufferAttribute(
-                particleSizes, 1
-            )
+            new THREE.BufferAttribute(particleSizes, 1)
         );
 
         this.flowGroup.add(
@@ -463,19 +465,56 @@ export class AmbientScene {
             )
         );
 
+        // Trail geometry is completed in Part 2.
+        const totalTrailPoints =
+            this.particleCount * this.trailLength;
+
+        const trailPositions = new Float32Array(
+            totalTrailPoints * 3
+        );
+
+        const trailColors = new Float32Array(
+            totalTrailPoints * 3
+        );
+
+        const trailAlphas = new Float32Array(
+            totalTrailPoints
+        );
+
+        this.trailGeometry = new THREE.BufferGeometry();
+
+        this.trailGeometry.setAttribute(
+            "position",
+            new THREE.BufferAttribute(trailPositions, 3)
+        );
+
+        this.trailGeometry.setAttribute(
+            "aColor",
+            new THREE.BufferAttribute(trailColors, 3)
+        );
+
+        this.trailGeometry.setAttribute(
+            "aAlpha",
+            new THREE.BufferAttribute(trailAlphas, 1)
+        );
+
+        this.flowGroup.add(
+            new THREE.Points(
+                this.trailGeometry,
+                this.trailMaterial
+            )
+        );
+
         this.updateParticles(0);
+        this.updateTrails();
     }
 
-    // ------------------------------------------
+    // ==========================================
     // PARTICLE ANIMATION
-    // ------------------------------------------
+    // ==========================================
 
     private updateParticles(delta: number) {
-        for (
-            let i = 0;
-            i < this.particles.length;
-            i++
-        ) {
+        for (let i = 0; i < this.particles.length; i++) {
             const particle = this.particles[i];
 
             particle.phase = (
@@ -511,9 +550,76 @@ export class AmbientScene {
         this.particleGeometry.attributes.position.needsUpdate = true;
     }
 
-    // ------------------------------------------
-    // INPUT AND RENDERING
-    // ------------------------------------------
+    // ==========================================
+    // GLOWING TRAILS
+    // ==========================================
+
+    private updateTrails() {
+        const positions = this.trailGeometry.attributes.position
+            .array as Float32Array;
+
+        const colors = this.trailGeometry.attributes.aColor
+            .array as Float32Array;
+
+        const alphas = this.trailGeometry.attributes.aAlpha
+            .array as Float32Array;
+
+        const pathLength = this.particles[0].path.length - 1;
+
+        for (let i = 0; i < this.particles.length; i++) {
+            const particle = this.particles[i];
+            const path = particle.path;
+
+            const currentPosition =
+                particle.phase * (path.length - 1);
+
+            for (let j = 0; j < this.trailLength; j++) {
+                const index = i * this.trailLength + j;
+                const i3 = index * 3;
+
+                let sample =
+                    currentPosition - j * this.trailSpacing;
+
+                sample = (
+                    (sample % pathLength) + pathLength
+                ) % pathLength;
+
+                const pathIndex = Math.floor(sample);
+
+                const nextIndex = Math.min(
+                    pathIndex + 1,
+                    path.length - 1
+                );
+
+                const t = sample - pathIndex;
+
+                const point = path[pathIndex].clone().lerp(
+                    path[nextIndex],
+                    t
+                );
+
+                positions[i3] = point.x;
+                positions[i3 + 1] = point.y;
+                positions[i3 + 2] = point.z;
+
+                colors[i3] = particle.color.r;
+                colors[i3 + 1] = particle.color.g;
+                colors[i3 + 2] = particle.color.b;
+
+                const fade = 1 - j / this.trailLength;
+
+                alphas[index] = Math.pow(fade, 2.2);
+            }
+        }
+
+        this.trailGeometry.attributes.position.needsUpdate = true;
+        this.trailGeometry.attributes.aColor.needsUpdate = true;
+        this.trailGeometry.attributes.aAlpha.needsUpdate = true;
+    }
+
+    // ==========================================
+    // INPUT
+    // ==========================================
 
     private onPointerMove = (event: PointerEvent) => {
         this.targetPointer.x =
@@ -522,6 +628,10 @@ export class AmbientScene {
         this.targetPointer.y =
             -(event.clientY / window.innerHeight - 0.5) * 2;
     };
+
+    // ==========================================
+    // RESIZE
+    // ==========================================
 
     private resize() {
         const width = window.innerWidth;
@@ -532,6 +642,10 @@ export class AmbientScene {
 
         this.renderer.setSize(width, height, false);
     }
+
+    // ==========================================
+    // ANIMATION LOOP
+    // ==========================================
 
     private animate = (now: number) => {
         if (document.hidden) return;
@@ -550,46 +664,41 @@ export class AmbientScene {
             1 - Math.exp(-2.0 * delta)
         );
 
-        // Animate the actual particles.
         this.updateParticles(delta);
+        this.updateTrails();
 
-        // Share shader uniforms.
-        this.lineMaterial.uniforms.uTime.value =
-            this.elapsed;
+        this.lineMaterial.uniforms.uTime.value = this.elapsed;
+        this.particleMaterial.uniforms.uTime.value = this.elapsed;
 
-        this.particleMaterial.uniforms.uTime.value =
-            this.elapsed;
+        this.lineMaterial.uniforms.uPointer.value.copy(this.pointer);
+        this.particleMaterial.uniforms.uPointer.value.copy(this.pointer);
 
-        this.lineMaterial.uniforms.uPointer.value.copy(
-            this.pointer
-        );
-
-        this.particleMaterial.uniforms.uPointer.value.copy(
-            this.pointer
-        );
-
-        // Slow, continuous sculpture movement.
         this.flowGroup.rotation.y =
-            Math.sin(this.elapsed * 0.12) * 0.22;
+            Math.sin(this.elapsed * 0.16) * 0.28;
 
         this.flowGroup.rotation.x =
-            Math.cos(this.elapsed * 0.09) * 0.12;
+            Math.cos(this.elapsed * 0.11) * 0.14;
 
-        // Camera parallax.
-        this.camera.position.x = this.pointer.x * 0.35;
-        this.camera.position.y = this.pointer.y * 0.25;
+        this.flowGroup.rotation.z =
+            Math.sin(this.elapsed * 0.08) * 0.045;
+
+        this.camera.position.x = this.pointer.x * 0.45;
+        this.camera.position.y = this.pointer.y * 0.3;
 
         this.camera.lookAt(0, 0, 0);
 
         this.renderer.render(this.scene, this.camera);
     };
 
-    // ------------------------------------------
+    // ==========================================
     // LIFECYCLE
-    // ------------------------------------------
+    // ==========================================
 
     private start() {
-        if (this.reducedMotion.matches || document.hidden) {
+        if (
+            this.reducedMotion.matches ||
+            document.hidden
+        ) {
             this.renderer.render(this.scene, this.camera);
             return;
         }
@@ -597,7 +706,6 @@ export class AmbientScene {
         if (this.frame) return;
 
         this.lastTime = 0;
-
         this.frame = requestAnimationFrame(this.animate);
     }
 
@@ -621,6 +729,10 @@ export class AmbientScene {
         this.start();
     };
 
+    // ==========================================
+    // CLEANUP
+    // ==========================================
+
     dispose() {
         this.stop();
 
@@ -643,7 +755,7 @@ export class AmbientScene {
 
         this.flowGroup.traverse((object) => {
             if (
-                object instanceof THREE.LineSegments ||
+                object instanceof THREE.Line ||
                 object instanceof THREE.Points
             ) {
                 object.geometry.dispose();
@@ -652,6 +764,7 @@ export class AmbientScene {
 
         this.lineMaterial.dispose();
         this.particleMaterial.dispose();
+        this.trailMaterial.dispose();
 
         this.renderer.dispose();
     }
