@@ -1,37 +1,18 @@
 import * as THREE from "three";
 
-interface StreamParticle {
-    path: THREE.Vector3[];
-    phase: number;
-    speed: number;
-    size: number;
-    color: THREE.Color;
-}
-
 export class AmbientScene {
     private scene = new THREE.Scene();
 
-    private camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    private camera = new THREE.OrthographicCamera(
+        -1, 1, 1, -1, 0, 2
+    );
 
     private renderer: THREE.WebGLRenderer;
-    private flowGroup = new THREE.Group();
-
-    private lineMaterial!: THREE.ShaderMaterial;
-    private particleMaterial!: THREE.ShaderMaterial;
-    private trailMaterial!: THREE.ShaderMaterial;
-
-    private particleGeometry!: THREE.BufferGeometry;
-    private particlePositions!: Float32Array;
-    private trailGeometry!: THREE.BufferGeometry;
-
-    private particles: StreamParticle[] = [];
+    private material!: THREE.ShaderMaterial;
 
     private frame = 0;
-    private lastTime = 0;
     private elapsed = 0;
-
-    private pointer = new THREE.Vector2();
-    private targetPointer = new THREE.Vector2();
+    private lastTime = 0;
 
     private resizeObserver: ResizeObserver;
 
@@ -39,34 +20,60 @@ export class AmbientScene {
         "(prefers-reduced-motion: reduce)"
     );
 
-    private readonly steps = 16000;
-    private readonly stepSize = 0.005;
-    private readonly particleCount = 110;
-    private readonly trailLength = 28;
-    private readonly trailSpacing = 2.2;
+    private readonly uniforms = {
+        uResolution: { value: new THREE.Vector2() },
+        uTime: { value: 0 },
+        uPower: { value: 8.0 },
 
-    private readonly copper = new THREE.Color("#C58B68");
-    private readonly blue = new THREE.Color("#91A9AE");
+        uCameraPos: {
+            value: new THREE.Vector3()
+        },
+
+        uCamRight: {
+            value: new THREE.Vector3()
+        },
+
+        uCamUp: {
+            value: new THREE.Vector3()
+        },
+
+        uCamForward: {
+            value: new THREE.Vector3()
+        },
+
+        uLightPos: {
+            value: new THREE.Vector3()
+        },
+
+        uPaletteShift: { value: 0 }
+    };
 
     constructor(private canvas: HTMLCanvasElement) {
         this.renderer = new THREE.WebGLRenderer({
             canvas,
             alpha: true,
             antialias: true,
-            powerPreference: "low-power"
+            powerPreference: "high-performance"
         });
 
+        // Deliberately render below native resolution.
+        const isMobile = window.matchMedia(
+            "(max-width: 760px)"
+        ).matches;
+
+        const dpr = window.devicePixelRatio || 1;
+
+        const renderScale = isMobile ? 0.2 : 0.8;
+
         this.renderer.setPixelRatio(
-            Math.min(window.devicePixelRatio, 1.5)
+            Math.min(dpr * renderScale, renderScale * 2)
         );
 
         this.renderer.setClearColor(0x000000, 0);
-        this.camera.position.set(0, 0, 14);
 
-        this.createShaders();
-        this.createFlow();
+        this.camera.position.z = 1;
 
-        this.scene.add(this.flowGroup);
+        this.createShader();
 
         this.resizeObserver = new ResizeObserver(
             () => this.resize()
@@ -74,10 +81,7 @@ export class AmbientScene {
 
         this.resizeObserver.observe(document.body);
 
-        window.addEventListener(
-            "pointermove",
-            this.onPointerMove
-        );
+        window.addEventListener("resize", this.resize);
 
         document.addEventListener(
             "visibilitychange",
@@ -90,623 +94,508 @@ export class AmbientScene {
         );
 
         this.resize();
+
+        this.updateCamera(0);
+
         this.renderer.render(this.scene, this.camera);
+
         this.start();
     }
 
-    // ==========================================
-    // LORENZ ATTRACTOR
-    // ==========================================
-
-    private field(p: THREE.Vector3): THREE.Vector3 {
-        const sigma = 10;
-        const rho = 28;
-        const beta = 8 / 3;
-
-        return new THREE.Vector3(
-            sigma * (p.y - p.x),
-            p.x * (rho - p.z) - p.y,
-            p.x * p.y - beta * p.z
-        );
-    }
-
-    private integrate(
-        p: THREE.Vector3,
-        h: number
-    ): THREE.Vector3 {
-        const k1 = this.field(p);
-
-        const k2 = this.field(
-            p.clone().addScaledVector(k1, h * 0.5)
-        );
-
-        const k3 = this.field(
-            p.clone().addScaledVector(k2, h * 0.5)
-        );
-
-        const k4 = this.field(
-            p.clone().addScaledVector(k3, h)
-        );
-
-        return p.clone().addScaledVector(
-            k1.clone()
-                .addScaledVector(k2, 2)
-                .addScaledVector(k3, 2)
-                .add(k4),
-            h / 6
-        );
-    }
-
-    // ==========================================
-    // SHADERS
-    // ==========================================
-
-    private createShaders() {
-        const deformation = `
-            vec3 deform(vec3 p) {
-                float t = uTime;
-
-                float wave1 = sin(
-                    p.y * 1.15 + p.z * 0.45 + t * 0.65
-                );
-
-                float wave2 = cos(
-                    p.x * 0.85 - p.z * 0.6 - t * 0.42
-                );
-
-                float wave3 = sin(
-                    (p.x + p.y) * 0.65 + t * 0.3
-                );
-
-                vec3 q = p;
-
-                q.z += wave1 * 0.09;
-                q.x += wave2 * 0.065;
-                q.y += wave3 * 0.065;
-
-                vec2 pointerPosition =
-                    uPointer * vec2(4.0, 2.8);
-
-                vec2 delta = p.xy - pointerPosition;
-
-                float influence = exp(
-                    -dot(delta, delta) * 0.13
-                );
-
-                q.z += influence * sin(
-                    t * 1.2 + length(delta) * 1.5
-                ) * 0.16;
-
-                q.xy += normalize(delta + vec2(0.001))
-                    * influence * 0.035;
-
-                return q;
-            }
-        `;
-
-        this.lineMaterial = new THREE.ShaderMaterial({
-            uniforms: {
-                uTime: { value: 0 },
-                uPointer: { value: new THREE.Vector2() }
-            },
+    private createShader() {
+        this.material = new THREE.ShaderMaterial({
+            uniforms: this.uniforms,
 
             vertexShader: `
-                uniform float uTime;
-                uniform vec2 uPointer;
-
-                attribute vec3 color;
-
-                varying vec3 vColor;
-                varying float vAlpha;
-
-                ${deformation}
+                varying vec2 vUv;
 
                 void main() {
-                    vec3 transformed = deform(position);
+                    vUv = uv;
 
-                    vec4 mvPosition = modelViewMatrix *
-                        vec4(transformed, 1.0);
-
-                    gl_Position = projectionMatrix * mvPosition;
-
-                    vColor = color;
-
-                    vAlpha = 0.55 + 0.12 * sin(
-                        uTime * 0.25 + length(position)
-                    );
-                }
-            `,
-
-            fragmentShader: `
-                varying vec3 vColor;
-                varying float vAlpha;
-
-                void main() {
-                    gl_FragColor = vec4(
-                        vColor,
-                        vAlpha * 0.48
-                    );
-                }
-            `,
-
-            transparent: true,
-            depthWrite: false,
-            blending: THREE.NormalBlending
-        });
-
-        this.particleMaterial = new THREE.ShaderMaterial({
-            uniforms: {
-                uTime: { value: 0 },
-                uPointer: { value: new THREE.Vector2() }
-            },
-
-            vertexShader: `
-                uniform float uTime;
-                uniform vec2 uPointer;
-
-                attribute vec3 aColor;
-                attribute float aSize;
-
-                varying vec3 vColor;
-
-                ${deformation}
-
-                void main() {
-                    vec3 transformed = deform(position);
-
-                    vec4 mvPosition = modelViewMatrix *
-                        vec4(transformed, 1.0);
-
-                    gl_Position = projectionMatrix * mvPosition;
-
-                    gl_PointSize = clamp(
-                        aSize * (65.0 / max(-mvPosition.z, 1.0)),
-                        1.5,
-                        4.0
-                    );
-
-                    vColor = aColor;
-                }
-            `,
-
-            fragmentShader: `
-                varying vec3 vColor;
-
-                void main() {
-                    vec2 p = gl_PointCoord - 0.5;
-
-                    if (length(p) > 0.42) discard;
-
-                    gl_FragColor = vec4(vColor, 0.95);
-                }
-            `,
-
-            transparent: true,
-            depthWrite: false,
-            blending: THREE.AdditiveBlending
-        });
-
-        this.trailMaterial = new THREE.ShaderMaterial({
-            uniforms: {},
-
-            vertexShader: `
-                attribute vec3 aColor;
-                attribute float aAlpha;
-
-                varying vec3 vColor;
-                varying float vAlpha;
-
-                void main() {
-                    vec4 mvPosition = modelViewMatrix *
+                    gl_Position = projectionMatrix *
+                        modelViewMatrix *
                         vec4(position, 1.0);
-
-                    gl_Position = projectionMatrix * mvPosition;
-
-                    gl_PointSize = clamp(
-                        5.0 / max(-mvPosition.z, 1.0),
-                        1.0,
-                        3.5
-                    );
-
-                    vColor = aColor;
-                    vAlpha = aAlpha;
                 }
             `,
 
             fragmentShader: `
-                varying vec3 vColor;
-                varying float vAlpha;
+                precision highp float;
+
+                varying vec2 vUv;
+
+                uniform vec2 uResolution;
+                uniform float uTime;
+                uniform float uPower;
+                uniform float uPaletteShift;
+
+                uniform vec3 uCameraPos;
+                uniform vec3 uCamRight;
+                uniform vec3 uCamUp;
+                uniform vec3 uCamForward;
+                uniform vec3 uLightPos;
+
+                const float MAX_DIST = 30.0;
+                const float SURFACE_EPSILON = 0.0015;
+
+                // COLOR PALETTE
+
+                vec3 palette(float t) {
+                    vec3 copper = vec3(
+                        0.76, 0.39, 0.22
+                    );
+
+                    vec3 blue = vec3(
+                        0.35, 0.51, 0.55
+                    );
+
+                    vec3 ivory = vec3(
+                        0.88, 0.79, 0.64
+                    );
+
+                    float blend = 0.5 + 0.5 *
+                        sin(t * 6.28318 + uPaletteShift);
+
+                    vec3 base = mix(
+                        copper,
+                        blue,
+                        blend
+                    );
+
+                    return mix(
+                        base,
+                        ivory,
+                        pow(max(sin(t * 3.14159), 0.0), 5.0)
+                        * 0.3
+                    );
+                }
+
+                // MANDELBULB DISTANCE ESTIMATOR
+
+                float mandelbulb(vec3 pos) {
+                    const float LIMIT = 2.0;
+
+                    vec3 z = pos;
+
+                    float dr = 1.0;
+                    float r = 0.0;
+
+                    for (int i = 0; i < 10; i++) {
+                        r = length(z);
+
+                        if (r > LIMIT) {
+                            break;
+                        }
+
+                        if (r < 0.00001) {
+                            r = 0.00001;
+                        }
+
+                        float theta = acos(
+                            clamp(z.z / r, -1.0, 1.0)
+                        );
+
+                        float phi = atan(z.y, z.x);
+
+                        dr = pow(r, uPower - 1.0)
+                            * uPower * dr + 1.0;
+
+                        float zr = pow(r, uPower);
+
+                        theta *= uPower;
+                        phi *= uPower;
+
+                        z = zr * vec3(
+                            sin(theta) * cos(phi),
+                            sin(phi) * sin(theta),
+                            cos(theta)
+                        );
+
+                        z += pos;
+                    }
+
+                    return 0.5 * log(max(r, 0.00001))
+                        * r / dr;
+                }
+
+                float map(vec3 p) {
+                    return mandelbulb(p);
+                }
+
+                // SURFACE NORMAL
+
+                vec3 getNormal(vec3 p) {
+                    const float e = 0.0015;
+
+                    vec2 h = vec2(e, -e);
+
+                    return normalize(
+                        h.xyy * map(p + h.xyy) +
+                        h.yyx * map(p + h.yyx) +
+                        h.yxy * map(p + h.yxy) +
+                        h.xxx * map(p + h.xxx)
+                    );
+                }
+
+                // AMBIENT OCCLUSION
+
+                float ambientOcclusion(
+                    vec3 p,
+                    vec3 normal
+                ) {
+                    float ao = 0.0;
+                    float weight = 1.0;
+
+                    for (int i = 1; i <= 3; i++) {
+                        float distance = 0.045 * float(i);
+
+                        float d = map(
+                            p + normal * distance
+                        );
+
+                        ao += max(distance - d, 0.0) * weight;
+
+                        weight *= 0.65;
+                    }
+
+                    return clamp(
+                        1.0 - ao * 2.0,
+                        0.25,
+                        1.0
+                    );
+                }
+
+                // RAY MARCHING
+
+                vec2 rayMarch(
+                    vec3 origin,
+                    vec3 direction
+                ) {
+                    float totalDistance = 0.0;
+                    float iterations = 0.0;
+
+                    for (int i = 0; i < 50; i++) {
+                        vec3 p = origin +
+                            direction * totalDistance;
+
+                        float d = map(p);
+
+                        iterations = float(i);
+
+                        if (d < SURFACE_EPSILON) {
+                            return vec2(
+                                totalDistance,
+                                iterations
+                            );
+                        }
+
+                        totalDistance += d * 0.9;
+
+                        if (totalDistance > MAX_DIST) {
+                            break;
+                        }
+                    }
+
+                    return vec2(-1.0, iterations);
+                }
+
+                // LIGHTING
+
+                vec3 shade(
+                    vec3 p,
+                    vec3 rayDirection,
+                    float iterations
+                ) {
+                    vec3 normal = getNormal(p);
+
+                    vec3 lightDirection = normalize(
+                        uLightPos - p
+                    );
+
+                    vec3 viewDirection = normalize(
+                        -rayDirection
+                    );
+
+                    vec3 halfDirection = normalize(
+                        lightDirection + viewDirection
+                    );
+
+                    float diffuse = max(
+                        dot(normal, lightDirection),
+                        0.0
+                    );
+
+                    float specular = pow(
+                        max(
+                            dot(normal, halfDirection),
+                            0.0
+                        ),
+                        36.0
+                    );
+
+                    float fresnel = pow(
+                        1.0 - max(
+                            dot(normal, viewDirection),
+                            0.0
+                        ),
+                        3.0
+                    );
+
+                    float ao = ambientOcclusion(
+                        p,
+                        normal
+                    );
+
+                    float paletteCoordinate =
+                        iterations * 0.035 +
+                        p.y * 0.09 +
+                        p.x * 0.04;
+
+                    vec3 baseColor = palette(
+                        paletteCoordinate
+                    );
+
+                    vec3 lightColor = vec3(
+                        1.0, 0.78, 0.58
+                    );
+
+                    vec3 fillColor = vec3(
+                        0.38, 0.56, 0.63
+                    );
+
+                    vec3 color = baseColor * (
+                        0.17 +
+                        diffuse * lightColor * 0.95 +
+                        fillColor * 0.16
+                    );
+
+                    color *= ao;
+
+                    color += lightColor *
+                        specular * 0.75;
+
+                    color += baseColor *
+                        fresnel * 0.28;
+
+                    return color;
+                }
+
+                // MAIN
 
                 void main() {
-                    vec2 uv = gl_PointCoord - 0.5;
-                    float d = length(uv);
+                    vec2 uv = (
+                        vUv * uResolution -
+                        0.5 * uResolution
+                    ) / uResolution.y;
 
-                    float glow = exp(-d * d * 32.0);
-                    float core = exp(-d * d * 180.0);
-
-                    float alpha = vAlpha * (
-                        glow * 0.55 + core * 0.8
+                    vec3 rayDirection = normalize(
+                        uCamForward * 1.85 +
+                        uCamRight * uv.x +
+                        uCamUp * uv.y
                     );
 
-                    vec3 color = vColor * (
-                        1.0 + core * 1.5
+                    vec3 origin = uCameraPos;
+
+                    vec2 hit = rayMarch(
+                        origin,
+                        rayDirection
                     );
 
-                    gl_FragColor = vec4(color, alpha);
+                    if (hit.x < 0.0) {
+                        gl_FragColor = vec4(
+                            0.0, 0.0, 0.0, 0.0
+                        );
+
+                        return;
+                    }
+
+                    vec3 p = origin +
+                        rayDirection * hit.x;
+
+                    vec3 color = shade(
+                        p,
+                        rayDirection,
+                        hit.y
+                    );
+
+                    float distanceFade = exp(
+                        -hit.x * 0.045
+                    );
+
+                    color *= distanceFade;
+
+                    float vignette = 1.0 -
+                        smoothstep(
+                            0.35,
+                            1.15,
+                            length(uv)
+                        );
+
+                    color *= vignette;
+                    color *= 0.9;
+
+                    gl_FragColor = vec4(
+                        color,
+                        0.88
+                    );
                 }
             `,
 
             transparent: true,
             depthWrite: false,
-            blending: THREE.AdditiveBlending
+            depthTest: false,
+            blending: THREE.NormalBlending,
+            toneMapped: false
         });
+
+        const geometry = new THREE.PlaneGeometry(2, 2);
+
+        const mesh = new THREE.Mesh(
+            geometry,
+            this.material
+        );
+
+        mesh.frustumCulled = false;
+
+        this.scene.add(mesh);
     }
 
-    // ==========================================
-    // BUILD THE ATTRACTOR
-    // ==========================================
+    private updateCamera(time: number) {
+        const angle =
+            time * 0.105 +
+            Math.sin(time * 0.17) * 0.12;
 
-    private createFlow() {
-        const path: THREE.Vector3[] = [];
+        const elevation =
+            0.16 +
+            Math.sin(time * 0.23) * 0.13;
 
-        let p = new THREE.Vector3(0.1, 0, 0);
+        const distance =
+            4.25 +
+            Math.sin(time * 0.19) * 0.18 +
+            Math.sin(time * 0.075) * 0.12;
 
-        for (let i = 0; i < 4000; i++) {
-            p = this.integrate(p, this.stepSize);
-        }
-
-        for (let i = 0; i < this.steps; i++) {
-            p = this.integrate(p, this.stepSize);
-
-            path.push(
-                new THREE.Vector3(
-                    p.x * 0.22,
-                    p.y * 0.22,
-                    (p.z - 25) * 0.22
-                )
-            );
-        }
-
-        const positions = new Float32Array(path.length * 3);
-        const colors = new Float32Array(path.length * 3);
-
-        for (let i = 0; i < path.length; i++) {
-            const i3 = i * 3;
-            const point = path[i];
-
-            positions[i3] = point.x;
-            positions[i3 + 1] = point.y;
-            positions[i3 + 2] = point.z;
-
-            const t = 0.5 + 0.5 * Math.sin(
-                i / path.length * Math.PI * 2
-            );
-
-            const color = this.copper.clone().lerp(
-                this.blue,
-                t
-            );
-
-            colors[i3] = color.r;
-            colors[i3 + 1] = color.g;
-            colors[i3 + 2] = color.b;
-        }
-
-        const lineGeometry = new THREE.BufferGeometry();
-
-        lineGeometry.setAttribute(
-            "position",
-            new THREE.BufferAttribute(positions, 3)
+        const target = new THREE.Vector3(
+            Math.sin(time * 0.11) * 0.08,
+            Math.sin(time * 0.16) * 0.09,
+            0
         );
 
-        lineGeometry.setAttribute(
-            "color",
-            new THREE.BufferAttribute(colors, 3)
+        const cameraPosition = new THREE.Vector3(
+            Math.sin(angle) *
+            Math.cos(elevation) * distance,
+
+            Math.sin(elevation) * distance,
+
+            -Math.cos(angle) *
+            Math.cos(elevation) * distance
         );
 
-        this.flowGroup.add(
-            new THREE.Line(lineGeometry, this.lineMaterial)
+        cameraPosition.add(target);
+
+        const forward = target.clone()
+            .sub(cameraPosition)
+            .normalize();
+
+        const worldUp = new THREE.Vector3(0, 1, 0);
+
+        const right = forward.clone()
+            .cross(worldUp)
+            .normalize();
+
+        const up = right.clone()
+            .cross(forward)
+            .normalize();
+
+        this.uniforms.uCameraPos.value.copy(
+            cameraPosition
         );
 
-        const particleColors = new Float32Array(
-            this.particleCount * 3
+        this.uniforms.uCamForward.value.copy(forward);
+        this.uniforms.uCamRight.value.copy(right);
+        this.uniforms.uCamUp.value.copy(up);
+
+        const lightAngle = time * 0.31;
+
+        this.uniforms.uLightPos.value.set(
+            Math.cos(lightAngle) * 3.5,
+            2.2 + Math.sin(time * 0.27) * 0.8,
+            Math.sin(lightAngle) * 3.5
         );
 
-        const particleSizes = new Float32Array(
-            this.particleCount
-        );
+        this.uniforms.uPower.value =
+            8.0 +
+            Math.sin(time * 0.24) * 0.12 +
+            Math.sin(time * 0.09) * 0.06;
 
-        for (let i = 0; i < this.particleCount; i++) {
-            const color = this.copper.clone().lerp(
-                this.blue,
-                Math.random()
-            );
-
-            particleColors[i * 3] = color.r;
-            particleColors[i * 3 + 1] = color.g;
-            particleColors[i * 3 + 2] = color.b;
-
-            particleSizes[i] = 0.8 + Math.random() * 0.5;
-
-            this.particles.push({
-                path,
-                phase: Math.random(),
-                speed: 0.055 + Math.random() * 0.045,
-                size: particleSizes[i],
-                color
-            });
-        }
-
-        this.particlePositions = new Float32Array(
-            this.particleCount * 3
-        );
-
-        this.particleGeometry = new THREE.BufferGeometry();
-
-        this.particleGeometry.setAttribute(
-            "position",
-            new THREE.BufferAttribute(this.particlePositions, 3)
-        );
-
-        this.particleGeometry.setAttribute(
-            "aColor",
-            new THREE.BufferAttribute(particleColors, 3)
-        );
-
-        this.particleGeometry.setAttribute(
-            "aSize",
-            new THREE.BufferAttribute(particleSizes, 1)
-        );
-
-        this.flowGroup.add(
-            new THREE.Points(
-                this.particleGeometry,
-                this.particleMaterial
-            )
-        );
-
-        // Trail geometry is completed in Part 2.
-        const totalTrailPoints =
-            this.particleCount * this.trailLength;
-
-        const trailPositions = new Float32Array(
-            totalTrailPoints * 3
-        );
-
-        const trailColors = new Float32Array(
-            totalTrailPoints * 3
-        );
-
-        const trailAlphas = new Float32Array(
-            totalTrailPoints
-        );
-
-        this.trailGeometry = new THREE.BufferGeometry();
-
-        this.trailGeometry.setAttribute(
-            "position",
-            new THREE.BufferAttribute(trailPositions, 3)
-        );
-
-        this.trailGeometry.setAttribute(
-            "aColor",
-            new THREE.BufferAttribute(trailColors, 3)
-        );
-
-        this.trailGeometry.setAttribute(
-            "aAlpha",
-            new THREE.BufferAttribute(trailAlphas, 1)
-        );
-
-        this.flowGroup.add(
-            new THREE.Points(
-                this.trailGeometry,
-                this.trailMaterial
-            )
-        );
-
-        this.updateParticles(0);
-        this.updateTrails();
+        this.uniforms.uPaletteShift.value =
+            Math.sin(time * 0.13) * 0.35;
     }
 
-    // ==========================================
-    // PARTICLE ANIMATION
-    // ==========================================
-
-    private updateParticles(delta: number) {
-        for (let i = 0; i < this.particles.length; i++) {
-            const particle = this.particles[i];
-
-            particle.phase = (
-                particle.phase + particle.speed * delta
-            ) % 1;
-
-            const path = particle.path;
-
-            const position = particle.phase *
-                (path.length - 1);
-
-            const index = Math.floor(position);
-
-            const nextIndex = Math.min(
-                index + 1,
-                path.length - 1
-            );
-
-            const t = position - index;
-
-            const point = path[index].clone().lerp(
-                path[nextIndex],
-                t
-            );
-
-            const i3 = i * 3;
-
-            this.particlePositions[i3] = point.x;
-            this.particlePositions[i3 + 1] = point.y;
-            this.particlePositions[i3 + 2] = point.z;
-        }
-
-        this.particleGeometry.attributes.position.needsUpdate = true;
-    }
-
-    // ==========================================
-    // GLOWING TRAILS
-    // ==========================================
-
-    private updateTrails() {
-        const positions = this.trailGeometry.attributes.position
-            .array as Float32Array;
-
-        const colors = this.trailGeometry.attributes.aColor
-            .array as Float32Array;
-
-        const alphas = this.trailGeometry.attributes.aAlpha
-            .array as Float32Array;
-
-        const pathLength = this.particles[0].path.length - 1;
-
-        for (let i = 0; i < this.particles.length; i++) {
-            const particle = this.particles[i];
-            const path = particle.path;
-
-            const currentPosition =
-                particle.phase * (path.length - 1);
-
-            for (let j = 0; j < this.trailLength; j++) {
-                const index = i * this.trailLength + j;
-                const i3 = index * 3;
-
-                let sample =
-                    currentPosition - j * this.trailSpacing;
-
-                sample = (
-                    (sample % pathLength) + pathLength
-                ) % pathLength;
-
-                const pathIndex = Math.floor(sample);
-
-                const nextIndex = Math.min(
-                    pathIndex + 1,
-                    path.length - 1
-                );
-
-                const t = sample - pathIndex;
-
-                const point = path[pathIndex].clone().lerp(
-                    path[nextIndex],
-                    t
-                );
-
-                positions[i3] = point.x;
-                positions[i3 + 1] = point.y;
-                positions[i3 + 2] = point.z;
-
-                colors[i3] = particle.color.r;
-                colors[i3 + 1] = particle.color.g;
-                colors[i3 + 2] = particle.color.b;
-
-                const fade = 1 - j / this.trailLength;
-
-                alphas[index] = Math.pow(fade, 2.2);
-            }
-        }
-
-        this.trailGeometry.attributes.position.needsUpdate = true;
-        this.trailGeometry.attributes.aColor.needsUpdate = true;
-        this.trailGeometry.attributes.aAlpha.needsUpdate = true;
-    }
-
-    // ==========================================
-    // INPUT
-    // ==========================================
-
-    private onPointerMove = (event: PointerEvent) => {
-        this.targetPointer.x =
-            (event.clientX / window.innerWidth - 0.5) * 2;
-
-        this.targetPointer.y =
-            -(event.clientY / window.innerHeight - 0.5) * 2;
-    };
-
-    // ==========================================
     // RESIZE
-    // ==========================================
 
-    private resize() {
+    private resize = () => {
         const width = window.innerWidth;
         const height = window.innerHeight;
 
-        this.camera.aspect = width / height;
-        this.camera.updateProjectionMatrix();
-
         this.renderer.setSize(width, height, false);
-    }
 
-    // ==========================================
+        this.uniforms.uResolution.value.set(
+            width * this.renderer.getPixelRatio(),
+            height * this.renderer.getPixelRatio()
+        );
+    };
+
     // ANIMATION LOOP
-    // ==========================================
 
     private animate = (now: number) => {
         if (document.hidden) return;
 
-        this.frame = requestAnimationFrame(this.animate);
+        this.frame = requestAnimationFrame(
+            this.animate
+        );
 
         const delta = this.lastTime === 0
             ? 0
-            : Math.min((now - this.lastTime) / 1000, 0.033);
+            : Math.min(
+                (now - this.lastTime) / 1000,
+                0.033
+            );
 
         this.lastTime = now;
         this.elapsed += delta;
 
-        this.pointer.lerp(
-            this.targetPointer,
-            1 - Math.exp(-2.0 * delta)
+        this.uniforms.uTime.value = this.elapsed;
+
+        this.updateCamera(this.elapsed);
+
+        this.renderer.render(
+            this.scene,
+            this.camera
         );
-
-        this.updateParticles(delta);
-        this.updateTrails();
-
-        this.lineMaterial.uniforms.uTime.value = this.elapsed;
-        this.particleMaterial.uniforms.uTime.value = this.elapsed;
-
-        this.lineMaterial.uniforms.uPointer.value.copy(this.pointer);
-        this.particleMaterial.uniforms.uPointer.value.copy(this.pointer);
-
-        this.flowGroup.rotation.y =
-            Math.sin(this.elapsed * 0.16) * 0.28;
-
-        this.flowGroup.rotation.x =
-            Math.cos(this.elapsed * 0.11) * 0.14;
-
-        this.flowGroup.rotation.z =
-            Math.sin(this.elapsed * 0.08) * 0.045;
-
-        this.camera.position.x = this.pointer.x * 0.45;
-        this.camera.position.y = this.pointer.y * 0.3;
-
-        this.camera.lookAt(0, 0, 0);
-
-        this.renderer.render(this.scene, this.camera);
     };
 
-    // ==========================================
     // LIFECYCLE
-    // ==========================================
 
     private start() {
-        if (
-            this.reducedMotion.matches ||
-            document.hidden
-        ) {
-            this.renderer.render(this.scene, this.camera);
-            return;
-        }
+        if (document.hidden) return;
 
         if (this.frame) return;
 
+        if (this.reducedMotion.matches) {
+            this.updateCamera(this.elapsed);
+
+            this.renderer.render(
+                this.scene,
+                this.camera
+            );
+
+            return;
+        }
+
         this.lastTime = 0;
-        this.frame = requestAnimationFrame(this.animate);
+
+        this.frame = requestAnimationFrame(
+            this.animate
+        );
     }
 
     private stop() {
@@ -729,9 +618,7 @@ export class AmbientScene {
         this.start();
     };
 
-    // ==========================================
     // CLEANUP
-    // ==========================================
 
     dispose() {
         this.stop();
@@ -739,8 +626,8 @@ export class AmbientScene {
         this.resizeObserver.disconnect();
 
         window.removeEventListener(
-            "pointermove",
-            this.onPointerMove
+            "resize",
+            this.resize
         );
 
         document.removeEventListener(
@@ -753,19 +640,13 @@ export class AmbientScene {
             this.onMotionPreferenceChange
         );
 
-        this.flowGroup.traverse((object) => {
-            if (
-                object instanceof THREE.Line ||
-                object instanceof THREE.Points
-            ) {
+        this.scene.traverse((object) => {
+            if (object instanceof THREE.Mesh) {
                 object.geometry.dispose();
             }
         });
 
-        this.lineMaterial.dispose();
-        this.particleMaterial.dispose();
-        this.trailMaterial.dispose();
-
+        this.material.dispose();
         this.renderer.dispose();
     }
 }

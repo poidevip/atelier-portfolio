@@ -85,10 +85,11 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
-  z-index: 0;
+
+  z-index: 1;
   pointer-events: none;
-  opacity: 0.68;
+
+  opacity: 1;
 }
 
 /*
@@ -98,9 +99,7 @@ body {
 
 #app {
   position: relative;
-  z-index: 1;
-
-  background: transparent;
+  z-index: 2;
 }
 
 /*
@@ -955,4 +954,29 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Rounded corners for Three.js canvases and project visuals */
+
+#hero-canvas,
+#mesh-canvas {
+  border-radius: 20px;
+}
+
+/* Hero scene container */
+.hero-art {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Project image / visualization panels */
+.project-visual {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Interactive demo panel */
+.demo-visual {
+  border-radius: 20px;
+  overflow: hidden;
 }
