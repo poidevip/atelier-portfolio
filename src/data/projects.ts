@@ -58,7 +58,7 @@ export const projects: Project[] = [
         subtitle: "A GLSL ray-marching experiment",
 
         description:
-            "A GLSL implementation of the ray-marching algorithm, using the Mandelbulb fractal as a demonstration. This project also served as the foundation for my original portfolio.",
+            "A GLSL implementation of the ray-marching algorithm, using the Mandelbulb fractal as a demonstration.",
 
         category: "COMPUTER GRAPHICS",
         year: "2025",

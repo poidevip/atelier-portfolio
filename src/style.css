@@ -10,9 +10,8 @@
     --blue: #2455E8;
     --orange: #E65328;
 
-    --display: "Bowlby One SC", Impact, sans-serif;
-    --body: "Chivo", Arial, sans-serif;
-    --mono: "Cutive Mono", monospace;
+    --display: "Barlow Condensed", sans-serif;
+    --body: "Chivo", sans-serif;
 
     --page-width: 1440px;
 }
@@ -65,9 +64,9 @@ input {
 ================================================ */
 
 /*
-   One fixed canvas shared by the entire page.
-   Canvas: z-index 0
-   Content: z-index 1
+   Canvas is fixed behind the entire application.
+   The section backgrounds are translucent so
+   the 3D object remains visible while scrolling.
 */
 
 #ambient-canvas {
@@ -80,7 +79,10 @@ input {
     display: block;
 
     pointer-events: none;
+
     z-index: 0;
+
+    opacity: 0.9;
 }
 
 #app {
@@ -118,7 +120,7 @@ input {
 
 .brand span {
     color: var(--lime);
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 11px;
     vertical-align: top;
     margin-left: 3px;
@@ -141,7 +143,7 @@ input {
 }
 
 .nav-location {
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 10px;
     color: var(--lime);
 }
@@ -152,7 +154,7 @@ input {
 ================================================ */
 
 .hero {
-    min-height: 690px;
+    min-height: max(760px, calc(100vh - 78px));
 
     padding: 35px 7vw 70px;
 
@@ -170,7 +172,7 @@ input {
     justify-content: space-between;
     gap: 20px;
 
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 10px;
     color: var(--lime);
 }
@@ -249,7 +251,7 @@ input {
     background: var(--lime);
     color: var(--black);
 
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 11px;
     font-weight: bold;
 
@@ -283,7 +285,7 @@ input {
 }
 
 .section-heading>span {
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 11px;
     font-weight: bold;
 
@@ -311,7 +313,7 @@ input {
 ================================================ */
 
 .projects-section {
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.78);
     color: var(--black);
 
     padding: 110px 7vw 120px;
@@ -358,6 +360,8 @@ input {
     background: var(--black);
 
     aspect-ratio: 1.35;
+
+    border-radius: 18px;
 }
 
 .project-image img {
@@ -383,7 +387,7 @@ input {
     justify-content: space-between;
     gap: 15px;
 
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 10px;
     font-weight: bold;
 
@@ -431,7 +435,7 @@ input {
     background: var(--lime);
     color: var(--black);
 
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 10px;
     font-weight: bold;
 }
@@ -458,7 +462,7 @@ input {
 ================================================ */
 
 .experience-section {
-    background: rgba(230, 83, 40, 0.94);
+    background: rgba(230, 83, 40, 0.78);
     color: var(--black);
 
     padding: 110px 7vw 120px;
@@ -500,6 +504,9 @@ input {
     padding: 12px;
 
     align-self: start;
+
+    border-radius: 16px;
+    overflow: hidden;
 }
 
 .entry-logo img {
@@ -518,7 +525,7 @@ input {
     flex-wrap: wrap;
     gap: 15px;
 
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 11px;
     font-weight: bold;
     text-transform: uppercase;
@@ -563,7 +570,7 @@ input {
 ================================================ */
 
 .education-section {
-    background: rgba(213, 230, 0, 0.94);
+    background: rgba(213, 230, 0, 0.78);
     color: var(--black);
 
     padding: 110px 7vw 120px;
@@ -612,7 +619,7 @@ input {
 ================================================ */
 
 .contact-section {
-    background: rgba(36, 85, 232, 0.94);
+    background: rgba(36, 85, 232, 0.78);
     color: var(--white);
 
     padding: 100px 7vw 65px;
@@ -623,7 +630,7 @@ input {
 .contact-label {
     display: block;
 
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 11px;
     font-weight: bold;
 }
@@ -678,7 +685,7 @@ input {
 }
 
 .contact-bottom a {
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 11px;
     font-weight: bold;
 
@@ -710,7 +717,7 @@ footer {
     position: relative;
     z-index: 2;
 
-    font-family: var(--mono);
+    font-family: var(--body);
     font-size: 10px;
 }
 
@@ -789,6 +796,10 @@ footer a:hover {
 
 
 @media (max-width: 600px) {
+
+    #ambient-canvas {
+        opacity: 0.72;
+    }
 
     .navigation {
         height: auto;
@@ -943,6 +954,16 @@ footer a:hover {
         padding: 25px 22px;
         flex-direction: column;
     }
+
+    .hero-actions {
+        justify-content: flex-start;
+        gap: 8px;
+    }
+
+    .hero-button {
+        padding: 13px 12px;
+        font-size: 10px;
+    }
 }
 
 
@@ -952,10 +973,13 @@ footer a:hover {
 
 @media (prefers-reduced-motion: reduce) {
 
+    html {
+        scroll-behavior: auto;
+    }
+
     *,
     *::before,
     *::after {
-        scroll-behavior: auto !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -964,4 +988,93 @@ footer a:hover {
     #ambient-canvas {
         display: none;
     }
+}
+
+.education-entry .entry-logo {
+    background: var(--white);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* ================================================
+   HERO ACTIONS
+================================================ */
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.hero-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 15px 18px;
+
+    font-family: var(--body);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+
+    white-space: nowrap;
+
+    transition:
+        background 0.2s,
+        color 0.2s,
+        border-color 0.2s,
+        transform 0.2s;
+}
+
+.hero-button-primary {
+    background: var(--lime);
+    color: var(--black);
+    border: 1px solid var(--lime);
+}
+
+.hero-button-primary:hover {
+    background: var(--orange);
+    border-color: var(--orange);
+    transform: translateY(-3px);
+}
+
+.hero-button-secondary {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.hero-button-secondary:hover {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--white);
+    transform: translateY(-3px);
+}
+
+.experience-section {
+    background: rgba(36, 85, 232, 0.78);
+    color: var(--white);
+
+    padding: 110px 7vw 120px;
+
+    position: relative;
+}
+
+.experience-section .section-heading>span {
+    color: var(--white);
+}
+
+.experience-section .section-heading h2 span {
+    color: var(--lime);
+}
+
+.experience-entry .entry-logo {
+    background: var(--white);
+}
+
+.experience-entry .entry-content li::marker {
+    color: var(--lime);
 }

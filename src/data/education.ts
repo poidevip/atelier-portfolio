@@ -4,13 +4,13 @@ export const education: Education[] = [
     {
         id: "ensimag",
 
-        institution: "Grenoble INP — Ensimag",
+        institution: "Grenoble INP - Ensimag",
 
         degree: "Engineering degree, with high honours",
 
         subject: "Computer Science & Applied Mathematics",
 
-        dates: "09/2023 — 10/2026",
+        dates: "09/2023 - 10/2026",
 
         logo: "/images/logos/logo_ensimag.svg",
 
@@ -26,7 +26,7 @@ export const education: Education[] = [
 
         subject: "Image Synthesis & Deep Learning",
 
-        dates: "10/2025 — 03/2026",
+        dates: "10/2025 - 03/2026",
 
         logo: "/images/logos/logo_tum.svg",
 
@@ -42,7 +42,7 @@ export const education: Education[] = [
 
         subject: "Mathematics, Physics & Computer Science",
 
-        dates: "09/2020 — 06/2023",
+        dates: "09/2020 - 06/2023",
 
         logo: "/images/logos/logo_champollion.jpeg",
 

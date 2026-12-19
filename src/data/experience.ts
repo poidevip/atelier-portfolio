@@ -10,7 +10,7 @@ export const experience: Experience[] = [
 
         location: "Vélizy-Villacoublay, France",
 
-        dates: "03/2026 — 09/2026",
+        dates: "03/2026 - 09/2026",
 
         logo: "/images/logos/logo_ds.svg",
 
@@ -33,7 +33,7 @@ export const experience: Experience[] = [
 
         location: "Barberaz, France",
 
-        dates: "05/2025 — 08/2025",
+        dates: "05/2025 - 08/2025",
 
         logo: "/images/logos/logo_lexip.png",
 

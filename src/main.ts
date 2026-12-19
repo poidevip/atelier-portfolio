@@ -37,7 +37,7 @@ app.innerHTML = `
     <header class="navigation">
 
         <a class="brand" href="#">
-            ${profile.name}
+            Pierre Poidevin   -   Software Engineer 
         </a>
 
         <nav>
@@ -55,22 +55,19 @@ app.innerHTML = `
         <section class="hero" data-scene="hero">
 
             <div class="hero-topline">
-                <span>SOFTWARE ENGINEER</span>
                 <span>PARIS, FRANCE</span>
             </div>
 
             <div class="hero-title">
 
                 <h1>
-                    Hello, I'm<br>
-                    <span>Pierre.</span>
+                    Pierre
+                    Poidevin
                 </h1>
 
                 <div class="hero-side">
-                    <span class="hero-symbol">✳</span>
-
                     <p>
-                        Computer science and applied mathematics.
+                        
                     </p>
                 </div>
 
@@ -82,9 +79,30 @@ app.innerHTML = `
                     ${profile.introduction}
                 </p>
 
-                <a href="#projects">
-                    EXPLORE MY WORK <span>↘</span>
-                </a>
+                <div class="hero-actions">
+
+                    <a class="hero-button hero-button-primary" href="#projects">
+                        Explore my work <span>↘</span>
+                    </a>
+
+                    <a
+                        class="hero-button hero-button-secondary"
+                        href="${profile.github}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        GitHub ↗
+                    </a>
+
+                    <a class="hero-button hero-button-secondary" href="${cvEnglish}" download>
+                        CV (English) ↓
+                    </a>
+
+                    <a class="hero-button hero-button-secondary" href="${cvFrench}" download>
+                        CV (French) ↓
+                    </a>
+
+                </div>
 
             </div>
 
@@ -98,7 +116,7 @@ app.innerHTML = `
         >
 
             <div class="section-heading">
-                <span>SELECTED WORK</span>
+                <span>Some of the things I've built over time, as a way to learn.</span>
                 <h2>Projects<span>.</span></h2>
             </div>
 
@@ -116,7 +134,7 @@ app.innerHTML = `
         >
 
             <div class="section-heading">
-                <span>PROFESSIONAL EXPERIENCE</span>
+                <span>Where I've worked these past years.</span>
                 <h2>Experience<span>.</span></h2>
             </div>
 
@@ -134,7 +152,7 @@ app.innerHTML = `
         >
 
             <div class="section-heading">
-                <span>ACADEMIC BACKGROUND</span>
+                <span>Where I've studied before.</span>
                 <h2>Education<span>.</span></h2>
             </div>
 
@@ -151,11 +169,10 @@ app.innerHTML = `
             data-scene="contact"
         >
 
-            <span class="contact-label">GET IN TOUCH</span>
+            <span class="contact-label">Get in touch !</span>
 
             <h2>
-                Let's<br>
-                talk<span>.</span>
+                Feel free to reach <span>!</span>
             </h2>
 
             <a
