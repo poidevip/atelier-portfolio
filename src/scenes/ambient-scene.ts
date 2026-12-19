@@ -40,7 +40,7 @@ export class AmbientScene {
         this.renderer.setClearColor(0x000000, 0);
 
         // CAMERA
-        this.camera.position.set(1.8, 0, 8.5);
+        this.camera.position.set(0, 0, 8.5);
 
         // LIGHTING
 
@@ -99,7 +99,7 @@ export class AmbientScene {
         );
 
         this.object.scale.setScalar(1.65);
-        this.object.position.set(2.0, 0, 0);
+        this.object.position.set(0, 0, 0);
 
         this.scene.add(this.object);
 
@@ -507,10 +507,12 @@ export class AmbientScene {
             return;
         }
 
-        this.camera.aspect = width / height;
+        const aspect = width / height;
+
+        this.camera.aspect = aspect;
 
         this.camera.position.z =
-            width / height < 0.8 ? 10 : 8.5;
+            aspect < 0.8 ? 10 : 8.5;
 
         this.camera.updateProjectionMatrix();
 
@@ -520,9 +522,10 @@ export class AmbientScene {
             false
         );
 
-        // Position object on the right.
-        this.object.position.x =
-            width < 600 ? 1.0 : 2.0;
+        this.object.position.set(0, 0, 0);
+        this.object.scale.setScalar(
+            width < 600 ? 1.15 : 1.65
+        );
 
         if (this.reducedMotion) {
             this.renderer.render(
@@ -531,7 +534,6 @@ export class AmbientScene {
             );
         }
     }
-
     // --------------------------------------------------
     // ANIMATION
     // --------------------------------------------------
