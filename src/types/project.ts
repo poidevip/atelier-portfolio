@@ -1,25 +1,15 @@
-export type ProjectVisual =
-  | "mesh"
-  | "rendering"
-  | "particles"
-  | "neural";
-
 export interface Project {
-  id: string;
-  number: string;
-  title: string;
-  subtitle: string;
-  description: string;
+    id: string;
+    title: string;
+    subtitle: string;
+    description: string;
 
-  category: string;
-  year: string;
+    category: string;
+    year: string;
 
-  technologies: string[];
+    technologies: string[];
+    github: string;
 
-  github: string;
-  demo?: string;
-
-  featured: boolean;
-  visual: ProjectVisual;
-  image?: string;
+    image: string;
+    featured: boolean;
 }
