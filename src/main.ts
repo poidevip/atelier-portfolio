@@ -6,22 +6,24 @@ import { experience } from "./data/experience";
 import { education } from "./data/education";
 
 import {
-  renderProjects,
-  renderExperience,
-  renderEducation
+    renderProjects,
+    renderExperience,
+    renderEducation
 } from "./components/render";
 
 import { AmbientScene } from "./scenes/ambient-scene";
 
-
 const app = document.querySelector<HTMLDivElement>("#app");
 
 if (!app) {
-  throw new Error("Application root not found");
+    throw new Error("Application root not found");
 }
 
+// CV paths. Keep these files in the public directory.
+const cvEnglish = "/cv-en.pdf";
+const cvFrench = "/cv-fr.pdf";
 
-// Three.js background
+// Create the single shared Three.js canvas.
 const backgroundCanvas = document.createElement("canvas");
 
 backgroundCanvas.id = "ambient-canvas";
@@ -29,16 +31,13 @@ backgroundCanvas.setAttribute("aria-hidden", "true");
 
 document.body.prepend(backgroundCanvas);
 
-const ambient = new AmbientScene(backgroundCanvas);
-
-
-// Main content
+// Build the page.
 app.innerHTML = `
 
     <header class="navigation">
 
         <a class="brand" href="#">
-            PP<span>®</span>
+            ${profile.name}
         </a>
 
         <nav>
@@ -48,39 +47,30 @@ app.innerHTML = `
             <a href="#contact">Contact</a>
         </nav>
 
-        <span class="nav-location">
-            PARIS / FRANCE
-        </span>
-
     </header>
 
 
     <main>
 
-        <!-- HERO -->
-
-        <section class="hero">
+        <section class="hero" data-scene="hero">
 
             <div class="hero-topline">
-                <span>COMPUTER SCIENCE</span>
-                <span>APPLIED MATHEMATICS</span>
-                <span>PORTFOLIO — 2026</span>
+                <span>SOFTWARE ENGINEER</span>
+                <span>PARIS, FRANCE</span>
             </div>
 
             <div class="hero-title">
 
                 <h1>
-                    PIERRE
-                    <span>POIDEVIN</span>
+                    Hello, I'm<br>
+                    <span>Pierre.</span>
                 </h1>
 
                 <div class="hero-side">
                     <span class="hero-symbol">✳</span>
 
                     <p>
-                        Software engineer.
-                        Interested in geometry,
-                        graphics and computation.
+                        Computer science and applied mathematics.
                     </p>
                 </div>
 
@@ -93,7 +83,7 @@ app.innerHTML = `
                 </p>
 
                 <a href="#projects">
-                    EXPLORE THE WORK <span>↘</span>
+                    EXPLORE MY WORK <span>↘</span>
                 </a>
 
             </div>
@@ -101,13 +91,15 @@ app.innerHTML = `
         </section>
 
 
-        <!-- PROJECTS -->
-
-        <section id="projects" class="projects-section">
+        <section
+            id="projects"
+            class="projects-section"
+            data-scene="projects"
+        >
 
             <div class="section-heading">
                 <span>SELECTED WORK</span>
-                <h2>PROJECTS<span>:</span></h2>
+                <h2>Projects<span>.</span></h2>
             </div>
 
             <div class="project-list">
@@ -117,13 +109,15 @@ app.innerHTML = `
         </section>
 
 
-        <!-- EXPERIENCE -->
-
-        <section id="experience" class="experience-section">
+        <section
+            id="experience"
+            class="experience-section"
+            data-scene="experience"
+        >
 
             <div class="section-heading">
-                <span>THINGS I'VE DONE</span>
-                <h2>WORK<span>:</span></h2>
+                <span>PROFESSIONAL EXPERIENCE</span>
+                <h2>Experience<span>.</span></h2>
             </div>
 
             <div class="experience-list">
@@ -133,13 +127,15 @@ app.innerHTML = `
         </section>
 
 
-        <!-- EDUCATION -->
-
-        <section id="education" class="education-section">
+        <section
+            id="education"
+            class="education-section"
+            data-scene="education"
+        >
 
             <div class="section-heading">
-                <span>WHERE I LEARNED</span>
-                <h2>STUDIES<span>:</span></h2>
+                <span>ACADEMIC BACKGROUND</span>
+                <h2>Education<span>.</span></h2>
             </div>
 
             <div class="education-list">
@@ -149,17 +145,17 @@ app.innerHTML = `
         </section>
 
 
-        <!-- CONTACT -->
+        <section
+            id="contact"
+            class="contact-section"
+            data-scene="contact"
+        >
 
-        <section id="contact" class="contact-section">
-
-            <span class="contact-label">
-                HAVE SOMETHING INTERESTING IN MIND?
-            </span>
+            <span class="contact-label">GET IN TOUCH</span>
 
             <h2>
-                LET'S<br>
-                TALK<span>!</span>
+                Let's<br>
+                talk<span>.</span>
             </h2>
 
             <a
@@ -173,15 +169,19 @@ app.innerHTML = `
 
                 <div class="contact-socials">
 
-                    <a href="${profile.github}"
-                       target="_blank"
-                       rel="noopener noreferrer">
+                    <a
+                        href="${profile.github}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
                         GITHUB ↗
                     </a>
 
-                    <a href="${profile.linkedin}"
-                       target="_blank"
-                       rel="noopener noreferrer">
+                    <a
+                        href="${profile.linkedin}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
                         LINKEDIN ↗
                     </a>
 
@@ -189,12 +189,12 @@ app.innerHTML = `
 
                 <div class="cv-links">
 
-                    <a href="${profile.cvEn}" download>
-                        CV — ENGLISH ↓
+                    <a href="${cvEnglish}" download>
+                        ENGLISH CV ↓
                     </a>
 
-                    <a href="${profile.cvFr}" download>
-                        CV — FRANÇAIS ↓
+                    <a href="${cvFrench}" download>
+                        FRENCH CV ↓
                     </a>
 
                 </div>
@@ -207,21 +207,23 @@ app.innerHTML = `
 
 
     <footer>
+        <span>
+            © ${new Date().getFullYear()} ${profile.name}
+        </span>
 
-        <span>© ${new Date().getFullYear()} ${profile.name}</span>
-
-        <span>BUILT WITH TYPESCRIPT & THREE.JS</span>
-
-        <a href="#">
-            BACK TO TOP ↑
-        </a>
-
+        <span>
+            Built with TypeScript and Three.js
+        </span>
     </footer>
 
 `;
 
+// Initialize Three.js only after the sections exist.
+const ambient = new AmbientScene(backgroundCanvas);
 
-// Cleanup
-window.addEventListener("pagehide", () => {
-  ambient.dispose();
-});
+// Cleanup.
+window.addEventListener(
+    "pagehide",
+    () => ambient.dispose(),
+    { once: true }
+);

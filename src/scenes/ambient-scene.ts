@@ -1,28 +1,29 @@
+
 import * as THREE from "three";
 
 export class AmbientScene {
     private scene = new THREE.Scene();
 
-    private camera = new THREE.OrthographicCamera(
-        -8, 8, 5, -5, 0.1, 50
+    private camera = new THREE.PerspectiveCamera(
+        42,
+        1,
+        0.1,
+        100
     );
 
     private renderer: THREE.WebGLRenderer;
 
-    private geometry: THREE.BufferGeometry;
-    private positions: Float32Array;
-    private original: Float32Array;
-    private colors: Float32Array;
-
-    private material: THREE.MeshStandardMaterial;
-    private surface: THREE.Mesh;
+    private object: THREE.LineSegments;
+    private material: THREE.ShaderMaterial;
 
     private frame = 0;
     private clock = new THREE.Clock();
+
     private observer: ResizeObserver;
 
-    private readonly segmentsX = 110;
-    private readonly segmentsY = 70;
+    private reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
     constructor(private canvas: HTMLCanvasElement) {
         this.renderer = new THREE.WebGLRenderer({
@@ -33,171 +34,447 @@ export class AmbientScene {
         });
 
         this.renderer.setPixelRatio(
-            Math.min(window.devicePixelRatio, 1.5)
+            Math.min(window.devicePixelRatio, 1.25)
         );
 
-        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-        this.camera.position.set(0, 0, 14);
-
-        this.geometry = new THREE.PlaneGeometry(
-            16, 10,
-            this.segmentsX,
-            this.segmentsY
-        ).toNonIndexed();
-
-        this.positions = this.geometry.attributes.position
-            .array as Float32Array;
-
-        this.original = new Float32Array(this.positions);
-
-        this.colors = new Float32Array(this.positions.length);
-
-        this.geometry.setAttribute(
-            "color",
-            new THREE.BufferAttribute(this.colors, 3)
+        this.renderer.setSize(
+            window.innerWidth,
+            window.innerHeight,
+            false
         );
 
-        this.material = new THREE.MeshStandardMaterial({
-            vertexColors: true,
-            flatShading: true,
-            roughness: 1,
-            metalness: 0,
-            side: THREE.DoubleSide,
+        this.camera.position.set(0, 0, 8.5);
+
+        const geometry = this.createGyroid();
+
+        const edges = new THREE.EdgesGeometry(
+            geometry,
+            12
+        );
+
+        geometry.dispose();
+
+        this.material = new THREE.ShaderMaterial({
+            uniforms: {
+                uTime: { value: 0 }
+            },
+
+            vertexShader: `
+                varying float vHeight;
+
+                void main() {
+                    vHeight = position.y;
+
+                    gl_Position =
+                        projectionMatrix *
+                        modelViewMatrix *
+                        vec4(position, 1.0);
+                }
+            `,
+
+            fragmentShader: `
+                varying float vHeight;
+
+                uniform float uTime;
+
+                void main() {
+                    vec3 lime = vec3(0.84, 0.90, 0.0);
+                    vec3 blue = vec3(0.14, 0.28, 0.91);
+                    vec3 orange = vec3(0.90, 0.24, 0.12);
+
+                    float phase =
+                        sin(vHeight * 1.8 + uTime * 0.25);
+
+                    vec3 color = mix(
+                        blue,
+                        lime,
+                        smoothstep(-0.5, 0.7, phase)
+                    );
+
+                    float accent = smoothstep(
+                        0.65,
+                        0.95,
+                        sin(vHeight * 3.0 + uTime * 0.18)
+                    );
+
+                    color = mix(color, orange, accent * 0.5);
+
+                    gl_FragColor = vec4(color, 0.42);
+
+                    #include <colorspace_fragment>
+                }
+            `,
+
             transparent: true,
-            opacity: 0.48,
-            depthWrite: false
+            depthWrite: false,
+            blending: THREE.NormalBlending
         });
 
-        this.surface = new THREE.Mesh(
-            this.geometry,
+        this.object = new THREE.LineSegments(
+            edges,
             this.material
         );
 
-        this.surface.position.z = -1;
-        this.scene.add(this.surface);
+        this.object.scale.setScalar(1.65);
 
-        // Hard white key light.
-        const key = new THREE.DirectionalLight(
-            "#FFFFFF",
-            3.2
+        this.scene.add(this.object);
+
+        this.observer = new ResizeObserver(
+            () => this.resize()
         );
-
-        key.position.set(-5, 7, 8);
-        this.scene.add(key);
-
-        // Coloured secondary light.
-        const fill = new THREE.DirectionalLight(
-            "#D5E600",
-            1.1
-        );
-
-        fill.position.set(5, -4, 4);
-        this.scene.add(fill);
-
-        this.scene.add(
-            new THREE.AmbientLight("#FFFFFF", 0.35)
-        );
-
-        this.observer = new ResizeObserver(() => this.resize());
 
         this.observer.observe(document.body);
 
         this.resize();
-        this.animate();
+
+        if (this.reducedMotion) {
+            this.renderer.render(this.scene, this.camera);
+        } else {
+            this.animate();
+        }
     }
 
-    private wave(x: number, y: number, time: number): number {
-        const a = Math.sin(x * 0.85 + time * 0.45);
-        const b = Math.cos(y * 0.95 - time * 0.3);
+    // -----------------------------------------------
+    // GYROID FIELD
+    // -----------------------------------------------
 
-        const c = Math.sin(
-            (x + y) * 0.55 + time * 0.25
-        );
+    private gyroid(
+        x: number,
+        y: number,
+        z: number
+    ): number {
+        const k = 2.35;
 
-        const d = Math.cos(
-            Math.sqrt(x * x + y * y) * 0.8 - time * 0.2
-        );
+        x *= k;
+        y *= k;
+        z *= k;
 
         return (
-            a * b * 0.65 +
-            c * 0.4 +
-            d * 0.25
+            Math.sin(x) * Math.cos(y) +
+            Math.sin(y) * Math.cos(z) +
+            Math.sin(z) * Math.cos(x)
         );
     }
+
+    private field(
+        x: number,
+        y: number,
+        z: number
+    ): number {
+        const thickness = 0.32;
+        const radius = 1.55;
+
+        const gyroid = Math.abs(
+            this.gyroid(x, y, z)
+        ) - thickness;
+
+        const sphere =
+            Math.sqrt(x * x + y * y + z * z) - radius;
+
+        return Math.max(gyroid, sphere);
+    }
+
+    // -----------------------------------------------
+    // MARCHING TETRAHEDRA
+    // -----------------------------------------------
+
+    private createGyroid(): THREE.BufferGeometry {
+        const resolution = 24;
+        const size = 3.4;
+        const half = size / 2;
+        const step = size / resolution;
+
+        const positions: number[] = [];
+
+        const corners = [
+            [0, 0, 0],
+            [1, 0, 0],
+            [1, 1, 0],
+            [0, 1, 0],
+            [0, 0, 1],
+            [1, 0, 1],
+            [1, 1, 1],
+            [0, 1, 1]
+        ];
+
+        const tetrahedra = [
+            [0, 5, 1, 6],
+            [0, 1, 2, 6],
+            [0, 2, 3, 6],
+            [0, 3, 7, 6],
+            [0, 7, 4, 6],
+            [0, 4, 5, 6]
+        ];
+
+        const edges = [
+            [0, 1],
+            [0, 2],
+            [0, 3],
+            [1, 2],
+            [1, 3],
+            [2, 3]
+        ];
+
+        const values = new Float32Array(
+            (resolution + 1) ** 3
+        );
+
+        const index = (
+            x: number,
+            y: number,
+            z: number
+        ) => {
+            return (
+                x * (resolution + 1) * (resolution + 1) +
+                y * (resolution + 1) +
+                z
+            );
+        };
+
+        // Sample the field only once per grid point.
+        for (let x = 0; x <= resolution; x++) {
+            for (let y = 0; y <= resolution; y++) {
+                for (let z = 0; z <= resolution; z++) {
+                    values[index(x, y, z)] = this.field(
+                        x * step - half,
+                        y * step - half,
+                        z * step - half
+                    );
+                }
+            }
+        }
+
+        const interpolate = (
+            a: THREE.Vector3,
+            b: THREE.Vector3,
+            va: number,
+            vb: number
+        ) => {
+            const t = va / (va - vb);
+
+            return new THREE.Vector3(
+                a.x + (b.x - a.x) * t,
+                a.y + (b.y - a.y) * t,
+                a.z + (b.z - a.z) * t
+            );
+        };
+
+        const addTriangle = (
+            a: THREE.Vector3,
+            b: THREE.Vector3,
+            c: THREE.Vector3
+        ) => {
+            positions.push(
+                a.x, a.y, a.z,
+                b.x, b.y, b.z,
+                c.x, c.y, c.z
+            );
+        };
+
+        for (let x = 0; x < resolution; x++) {
+            for (let y = 0; y < resolution; y++) {
+                for (let z = 0; z < resolution; z++) {
+
+                    const points = corners.map(
+                        ([cx, cy, cz]) => new THREE.Vector3(
+                            (x + cx) * step - half,
+                            (y + cy) * step - half,
+                            (z + cz) * step - half
+                        )
+                    );
+
+                    const cornerValues = corners.map(
+                        ([cx, cy, cz]) =>
+                            values[index(
+                                x + cx,
+                                y + cy,
+                                z + cz
+                            )]
+                    );
+
+                    for (const tetra of tetrahedra) {
+                        const intersections: THREE.Vector3[] = [];
+
+                        for (const [ia, ib] of edges) {
+                            const a = tetra[ia];
+                            const b = tetra[ib];
+
+                            const va = cornerValues[a];
+                            const vb = cornerValues[b];
+
+                            if ((va < 0) === (vb < 0)) {
+                                continue;
+                            }
+
+                            intersections.push(
+                                interpolate(
+                                    points[a],
+                                    points[b],
+                                    va,
+                                    vb
+                                )
+                            );
+                        }
+
+                        if (intersections.length < 3) {
+                            continue;
+                        }
+
+                        const center = new THREE.Vector3();
+
+                        for (const point of intersections) {
+                            center.add(point);
+                        }
+
+                        center.multiplyScalar(
+                            1 / intersections.length
+                        );
+
+                        const normal = new THREE.Vector3()
+                            .subVectors(
+                                intersections[1],
+                                intersections[0]
+                            )
+                            .cross(
+                                new THREE.Vector3().subVectors(
+                                    intersections[2],
+                                    intersections[0]
+                                )
+                            )
+                            .normalize();
+
+                        const axis = new THREE.Vector3()
+                            .subVectors(
+                                intersections[0],
+                                center
+                            )
+                            .normalize();
+
+                        const tangent = new THREE.Vector3()
+                            .crossVectors(normal, axis)
+                            .normalize();
+
+                        intersections.sort((a, b) => {
+                            const da = new THREE.Vector3()
+                                .subVectors(a, center);
+
+                            const db = new THREE.Vector3()
+                                .subVectors(b, center);
+
+                            return (
+                                Math.atan2(
+                                    da.dot(tangent),
+                                    da.dot(axis)
+                                ) -
+                                Math.atan2(
+                                    db.dot(tangent),
+                                    db.dot(axis)
+                                )
+                            );
+                        });
+
+                        for (
+                            let i = 1;
+                            i < intersections.length - 1;
+                            i++
+                        ) {
+                            addTriangle(
+                                intersections[0],
+                                intersections[i],
+                                intersections[i + 1]
+                            );
+                        }
+                    }
+                }
+            }
+        }
+
+        const geometry = new THREE.BufferGeometry();
+
+        geometry.setAttribute(
+            "position",
+            new THREE.Float32BufferAttribute(
+                positions,
+                3
+            )
+        );
+
+        geometry.computeBoundingSphere();
+
+        return geometry;
+    }
+
+    // -----------------------------------------------
+    // RESIZE
+    // -----------------------------------------------
 
     private resize() {
         const width = window.innerWidth;
         const height = window.innerHeight;
+
+        if (!width || !height) return;
+
         const aspect = width / height;
 
-        this.camera.left = -5 * aspect;
-        this.camera.right = 5 * aspect;
-        this.camera.top = 5;
-        this.camera.bottom = -5;
+        this.camera.aspect = aspect;
+
+        this.camera.position.z =
+            aspect < 0.8 ? 9.5 : 8.5;
+
+        this.object.position.x =
+            aspect < 0.8 ? 0 : 2.1;
 
         this.camera.updateProjectionMatrix();
 
-        this.renderer.setSize(width, height, false);
-
-        // Keep the surface covering the viewport.
-        this.surface.scale.set(
-            Math.max(1, aspect / 1.6),
-            1,
-            1
+        this.renderer.setSize(
+            width,
+            height,
+            false
         );
+
+        if (this.reducedMotion) {
+            this.renderer.render(
+                this.scene,
+                this.camera
+            );
+        }
     }
 
+    // -----------------------------------------------
+    // ANIMATION
+    // -----------------------------------------------
+
     private animate = () => {
-        this.frame = requestAnimationFrame(this.animate);
+        this.frame = requestAnimationFrame(
+            this.animate
+        );
+
+        if (document.hidden) return;
 
         const time = this.clock.getElapsedTime();
 
-        // Update each triangle vertex.
-        for (let i = 0; i < this.positions.length; i += 9) {
-            let averageHeight = 0;
+        this.object.rotation.y = time * 0.12;
+        this.object.rotation.x =
+            Math.sin(time * 0.15) * 0.18;
 
-            for (let j = 0; j < 9; j += 3) {
-                const x = this.original[i + j];
-                const y = this.original[i + j + 1];
+        this.material.uniforms.uTime.value = time;
 
-                const height = this.wave(x, y, time) * 0.9;
-
-                this.positions[i + j + 2] = height;
-                averageHeight += height;
-            }
-
-            averageHeight /= 3;
-
-            // Flat colour regions rather than gradients.
-            const color =
-                averageHeight > 0.45
-                    ? new THREE.Color("#D5E600")
-                    : averageHeight < -0.35
-                        ? new THREE.Color("#E65328")
-                        : new THREE.Color("#2455E8");
-
-            for (let j = 0; j < 9; j += 3) {
-                this.colors[i + j] = color.r;
-                this.colors[i + j + 1] = color.g;
-                this.colors[i + j + 2] = color.b;
-            }
-        }
-
-        this.geometry.attributes.position.needsUpdate = true;
-        this.geometry.attributes.color.needsUpdate = true;
-
-        this.geometry.computeVertexNormals();
-
-        this.renderer.render(this.scene, this.camera);
+        this.renderer.render(
+            this.scene,
+            this.camera
+        );
     };
+
+    // -----------------------------------------------
+    // CLEANUP
+    // -----------------------------------------------
 
     dispose() {
         cancelAnimationFrame(this.frame);
 
         this.observer.disconnect();
 
-        this.geometry.dispose();
+        this.object.geometry.dispose();
         this.material.dispose();
 
         this.renderer.dispose();
