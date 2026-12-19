@@ -116,8 +116,7 @@ app.innerHTML = `
         >
 
             <div class="section-heading">
-                <span>Some of the things I've built over time, as a way to learn.</span>
-                <h2>Projects<span>.</span></h2>
+                <h2>Projects</h2>
             </div>
 
             <div class="project-list">
@@ -134,8 +133,7 @@ app.innerHTML = `
         >
 
             <div class="section-heading">
-                <span>Where I've worked these past years.</span>
-                <h2>Experience<span>.</span></h2>
+                <h2>Experience</h2>
             </div>
 
             <div class="experience-list">
@@ -152,8 +150,7 @@ app.innerHTML = `
         >
 
             <div class="section-heading">
-                <span>Where I've studied before.</span>
-                <h2>Education<span>.</span></h2>
+                <h2>Education</h2>
             </div>
 
             <div class="education-list">
@@ -169,10 +166,9 @@ app.innerHTML = `
             data-scene="contact"
         >
 
-            <span class="contact-label">Get in touch !</span>
 
             <h2>
-                Feel free to reach <span>!</span>
+                Feel free to reach !
             </h2>
 
             <a
