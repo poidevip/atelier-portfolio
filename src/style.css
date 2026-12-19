@@ -1078,3 +1078,35 @@ footer a:hover {
 .experience-entry .entry-content li::marker {
     color: var(--lime);
 }
+
+/* ================================================
+   LOGO DISCLAIMER
+================================================ */
+
+.logo-disclaimer {
+    padding: 18px 7vw;
+
+    background: var(--black);
+    color: rgba(255, 255, 255, 0.55);
+
+    text-align: center;
+}
+
+.logo-disclaimer p {
+    max-width: 900px;
+    margin: 0 auto;
+
+    font-family: var(--body);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .logo-disclaimer {
+        padding: 18px 22px;
+    }
+
+    .logo-disclaimer p {
+        font-size: 10px;
+    }
+}

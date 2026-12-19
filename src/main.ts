@@ -222,6 +222,12 @@ app.innerHTML = `
 
     </main>
 
+    <section class="logo-disclaimer">
+        <p>
+            All company, institution and organization names, logos and trademarks displayed on this website are the property of their respective owners. Their use is for identification and informational purposes only and does not imply any affiliation, sponsorship, partnership, approval or endorsement.
+        </p>
+    </section>
+
 
     <footer>
         <span>

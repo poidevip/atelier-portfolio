@@ -71,5 +71,27 @@ export const projects: Project[] = [
 
         image: "/images/mandelbulb.png",
         featured: true
+    },
+
+    {
+        id: "gfx",
+
+        title: "Graphic Design",
+        subtitle: "A collection of avatars and banners I've made over the years",
+
+        description:
+            "In my spare time, I enjoy doing graphic design for myself and others. See some examples over on Behance !",
+
+        category: "GRAPHIC DESIGN",
+        year: "2018 - present",
+
+        technologies: [
+            "Adobe Photoshop"
+        ],
+
+        github: "https://www.behance.net/Sednion",
+
+        image: "/images/gfx.png",
+        featured: true
     }
 ];
